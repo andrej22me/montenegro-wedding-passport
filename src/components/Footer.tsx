@@ -1,25 +1,24 @@
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import { CONTACT, FOOTER_LINE } from "@/data/weddingData";
 
 export default function Footer({ line = FOOTER_LINE }: { line?: string }) {
   return (
-    <footer className="mt-auto bg-ink text-paper">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-5 py-8 min-[900px]:flex-row min-[900px]:items-end min-[900px]:justify-between min-[900px]:px-12 min-[900px]:py-16">
-        <div className="flex flex-col gap-2">
-          <p className="m-0 text-[13px] text-ink-on-dark">{line}</p>
-          <a href={`mailto:${CONTACT.email}`} className="font-display text-xl text-paper hover:text-paper">
-            {CONTACT.email}
-          </a>
-        </div>
-        <div className="flex gap-6">
-          <Link href="/credits" className="text-[13px] text-ink-on-dark no-underline hover:text-paper">
-            Photo credits
-          </Link>
-          <a href="https://www.openstreetmap.org/copyright" className="text-[13px] text-ink-on-dark no-underline hover:text-paper">
-            © OpenStreetMap
-          </a>
-        </div>
-      </div>
+    <footer className="mt-auto flex flex-col items-center gap-1.5 px-[30px] pt-12 pb-10 text-center text-burgundy min-[1024px]:gap-2 min-[1024px]:py-14">
+      <Logo width={58} className="mb-0.5 min-[1024px]:hidden" />
+      <Logo width={64} className="max-[1023px]:hidden" />
+      <p className="m-0 text-xs tracking-[0.22em] text-sea uppercase min-[1024px]:tracking-[0.24em]">{line}</p>
+      <a href={`mailto:${CONTACT.email}`} className="text-[17px] min-[1024px]:text-lg">
+        {CONTACT.email}
+      </a>
+      <p className="m-0 mt-5 flex gap-4 text-[10px] tracking-[0.16em] text-sea/60 uppercase">
+        <Link href="/credits" className="no-underline hover:text-olive-dark">
+          Credits
+        </Link>
+        <a href="https://www.openstreetmap.org/copyright" className="no-underline hover:text-olive-dark">
+          © OpenStreetMap
+        </a>
+      </p>
     </footer>
   );
 }

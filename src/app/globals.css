@@ -1,54 +1,64 @@
 @import "tailwindcss";
-@import "../styles/tokens.css";
+@import "../styles/tokens-elegant.css";
+@import "../styles/elegant.css";
 
 @theme inline {
+  --color-linen: var(--linen);
+  --color-burgundy: var(--burgundy);
+  --color-olive: var(--olive);
+  --color-olive-dark: var(--olive-dark);
+  --color-terracotta: var(--terracotta);
+  --color-script-red: var(--script-red);
+  --color-cream: var(--cream);
+  --color-sand: var(--sand);
+  --color-map-sea: var(--map-sea);
   --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
-  --color-paper-stamp: var(--paper-stamp);
-  --color-field: var(--field);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-ink-on-dark: var(--ink-on-dark);
-  --color-accent: var(--accent);
-  --color-accent-light: var(--accent-light);
   --color-sea: var(--sea);
-  --color-road: var(--road);
-  --color-label-town: var(--label-town);
-  --color-label-water: var(--label-water);
 }
 
-@utility font-display {
-  font-family: var(--font-display);
+@utility font-script {
+  font-family: var(--font-script);
+  font-weight: 400;
 }
 
-@utility font-ui {
-  font-family: var(--font-ui);
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+html[data-intro="seen"] .passport-intro {
+  display: none;
 }
 
 @layer base {
   html {
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--linen) url("/images/elegant/linen.jpg") repeat;
+    background-size: 256px 256px;
+    color: var(--burgundy);
   }
 
   body {
     margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-ui);
+    color: var(--burgundy);
+    font-family: var(--font-serif);
+  }
+
+  p,
+  li,
+  dd {
+    font-weight: 300;
   }
 
   a {
     color: inherit;
-    text-underline-offset: 3px;
+    text-underline-offset: 4px;
   }
 
   a:hover {
-    color: var(--accent);
+    color: var(--olive-dark);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--terracotta);
     outline-offset: 2px;
   }
 
@@ -58,12 +68,4 @@
   select {
     font-family: inherit;
   }
-}
-
-.strip {
-  scrollbar-width: none;
-}
-
-.strip::-webkit-scrollbar {
-  display: none;
 }

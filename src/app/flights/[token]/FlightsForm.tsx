@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ReplyMark } from "@/app/rsvp/RsvpScreen";
+import { SEAL_SHADOW } from "@/app/rsvp/RsvpScreen";
 import RsvpShell from "@/components/RsvpShell";
+import WaxSeal from "@/components/WaxSeal";
 import { AIRPORTS, FLIGHT_DATES } from "@/data/weddingData";
-
-const field = "box-border h-[52px] w-full rounded-[2px] border border-ink bg-field px-3.5 text-base text-ink disabled:opacity-100";
 
 type Group = {
   guests: string[];
@@ -20,6 +19,8 @@ type Group = {
   departure_flight: string;
 };
 
+const capsLink = "inline-flex min-h-11 items-center text-[13px] tracking-[0.2em] text-sea uppercase no-underline hover:text-olive-dark";
+
 function blank(names: string[], includeAll: boolean): Group {
   return {
     guests: includeAll ? names : [],
@@ -32,12 +33,6 @@ function blank(names: string[], includeAll: boolean): Group {
     departure_time: "",
     departure_flight: "",
   };
-}
-
-function todayMark() {
-  const date = new Date();
-  const months = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-  return `${String(date.getDate()).padStart(2, "0")} ${months[date.getMonth()]}`;
 }
 
 function firstName(name: string) {
@@ -97,10 +92,18 @@ export default function FlightsForm({
   if (saved) {
     return (
       <RsvpShell>
-        <div className="flex flex-col items-center gap-4 pt-12 text-center">
-          <ReplyMark large ring="FLIGHTS RECEIVED · SEE YOU THERE · " date={todayMark()} />
-          <h1 className="m-0 font-display text-[40px] leading-[1.05] font-light">Saved</h1>
-          <Link href="/weekend" className="inline-flex min-h-11 items-center text-[15px] font-medium text-ink no-underline">Back to the weekend</Link>
+        <div className="flex flex-col items-center gap-3 pt-10 text-center">
+          <div style={{ filter: SEAL_SHADOW }}>
+            <WaxSeal size={76} className="seal-stamp block" />
+          </div>
+          <h1 className="mt-5 mb-0 font-script text-[52px] leading-none font-normal">
+            <span className="write-in" style={{ animationDelay: "0.6s" }}>
+              Saved
+            </span>
+          </h1>
+          <Link href="/weekend" className={capsLink}>
+            Back to the weekend
+          </Link>
         </div>
       </RsvpShell>
     );
@@ -110,35 +113,45 @@ export default function FlightsForm({
     <RsvpShell
       bar={closed ? undefined : (
         <div className="flex flex-col gap-2">
-          {message ? <p className="m-0 text-center text-sm">{message}</p> : null}
-          <button type="submit" form="flights-form" disabled={busy} className="inline-flex h-14 w-full cursor-pointer items-center justify-center rounded-[2px] border-0 bg-ink text-[17px] font-medium text-paper disabled:opacity-[0.35]">
+          {message ? <p role="alert" className="m-0 text-center text-base">{message}</p> : null}
+          <button type="submit" form="flights-form" disabled={busy} className="btn btn-solid h-[58px] w-full border-0 bg-burgundy text-[15px] tracking-[0.22em] text-cream uppercase">
             Save flights
           </button>
         </div>
       )}
     >
-      <form id="flights-form" onSubmit={save} className="flex flex-col gap-6 pt-8">
+      <form id="flights-form" onSubmit={save} className="flex flex-col gap-8">
         <input type="text" name="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
-        <div>
-          <h1 className="m-0 font-display text-[40px] leading-[1.02] font-light tracking-[-0.02em]">Your flights</h1>
-          <p className="mt-2 mb-0 text-[15px] text-ink-2">{joinNames(names)}</p>
+        <div className="mt-[26px] text-center">
+          <h1 className="m-0 font-script text-[52px] leading-none font-normal text-terracotta">Your flights</h1>
+          <p className="mt-2 mb-0 text-lg">{joinNames(names)}</p>
         </div>
         {groups.map((group, index) => (
-          <fieldset key={index} className="flex flex-col gap-4 border-0 p-0">
-            {groups.length > 1 ? <legend className="pb-1 font-display text-[26px]">Flight {index + 1}</legend> : null}
+          <fieldset key={index} className="flex flex-col gap-6 border-0 border-t border-burgundy p-0 pt-5">
+            {groups.length > 1 ? <legend className="float-left mb-1 w-full font-script text-[34px] leading-none text-terracotta">Flight {index + 1}</legend> : null}
             {groups.length > 1 ? (
               <div className="flex flex-wrap gap-2">
                 {names.map((name) => {
                   const on = group.guests.includes(name);
                   return (
-                    <button key={name} type="button" aria-pressed={on} onClick={() => assign(index, name)} className={["inline-flex h-11 items-center rounded-full border px-4 text-[15px] font-medium", on ? "border-ink bg-ink text-paper" : "border-dashed border-[color-mix(in_srgb,var(--ink)_45%,transparent)] text-ink-2"].join(" ")}>
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => assign(index, name)}
+                      className={[
+                        "inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border text-lg",
+                        on ? "border-burgundy bg-burgundy pr-[18px] pl-3.5 text-cream" : "border-[color-mix(in_srgb,var(--burgundy)_45%,transparent)] bg-transparent px-[18px] text-[var(--burgundy-soft)]",
+                      ].join(" ")}
+                    >
+                      {on ? <Check /> : null}
                       {firstName(name)}
                     </button>
                   );
                 })}
               </div>
             ) : null}
-            <Leg title="Arrival" airport={group.arrival_airport} date={group.arrival_date} time={group.arrival_time} flight={group.arrival_flight} locked={closed} onChange={(patch) => setGroups((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item))} prefix={`a${index}`} arrival />
+            <Leg title="Arrival" airport={group.arrival_airport} date={group.arrival_date} time={group.arrival_time} flight={group.arrival_flight} locked={closed} onChange={(patch) => setGroups((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item))} prefix={`a${index}`} />
             <Leg title="Departure" airport={group.departure_airport} date={group.departure_date} time={group.departure_time} flight={group.departure_flight} locked={closed} onChange={(patch) => setGroups((current) => current.map((item, itemIndex) => itemIndex === index ? {
               ...item,
               departure_airport: patch.arrival_airport ?? item.departure_airport,
@@ -149,15 +162,15 @@ export default function FlightsForm({
           </fieldset>
         ))}
         {!closed && groups.length < 3 ? (
-          <button type="button" onClick={() => setGroups((current) => [...current, blank(names, false)])} className="self-start border-0 bg-transparent p-0 text-[15px] font-medium text-ink underline underline-offset-[3px]">
+          <button type="button" onClick={() => setGroups((current) => [...current, blank(names, false)])} className="cursor-pointer self-start border-0 bg-transparent p-0 text-lg text-burgundy underline underline-offset-4">
             Travelling separately?
           </button>
         ) : null}
-        <fieldset className="flex flex-col gap-2.5 border-0 p-0">
-          <legend className="pb-1 text-sm font-medium">Airport pickup?</legend>
+        <fieldset className="flex flex-col gap-3 border-0 border-t border-[var(--hairline)] p-0 pt-5">
+          <legend className="field-label float-left mb-1 w-full">Airport pickup?</legend>
           <div className="flex gap-2">
-            <Chip pressed={pickup === "yes"} onClick={() => { if (!closed) setPickup("yes"); }}>Yes</Chip>
-            <Chip pressed={pickup === "no"} onClick={() => { if (!closed) setPickup("no"); }}>No</Chip>
+            <Toggle pressed={pickup === "yes"} onClick={() => { if (!closed) setPickup("yes"); }}>Yes</Toggle>
+            <Toggle pressed={pickup === "no"} onClick={() => { if (!closed) setPickup("no"); }}>No</Toggle>
           </div>
         </fieldset>
       </form>
@@ -166,7 +179,7 @@ export default function FlightsForm({
 }
 
 function Leg({
-  title, airport, date, time, flight, locked, onChange, prefix, arrival = false,
+  title, airport, date, time, flight, locked, onChange, prefix,
 }: {
   title: string;
   airport: string;
@@ -175,42 +188,54 @@ function Leg({
   flight: string;
   locked: boolean;
   prefix: string;
-  arrival?: boolean;
   onChange: (patch: Partial<Pick<Group, "arrival_airport" | "arrival_date" | "arrival_time" | "arrival_flight">>) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="m-0 font-display text-[26px] font-normal">{title}</h2>
-      <label htmlFor={`${prefix}-airport`} className="flex flex-col gap-1.5 text-sm font-medium">
-        Airport
-        <select id={`${prefix}-airport`} disabled={locked} value={airport} onChange={(event) => onChange({ arrival_airport: event.target.value })} className={field}>
+      <h2 className="m-0 text-base font-medium tracking-[0.18em] text-olive uppercase">{title}</h2>
+      <label htmlFor={`${prefix}-airport`} className="flex flex-col gap-1">
+        <span className="field-label">Airport</span>
+        <select id={`${prefix}-airport`} disabled={locked} value={airport} onChange={(event) => onChange({ arrival_airport: event.target.value })} className="field-line">
           {AIRPORTS.map((item) => <option key={item.code} value={item.code}>{item.name} ({item.code})</option>)}
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-3">
-        <label htmlFor={`${prefix}-date`} className="flex flex-col gap-1.5 text-sm font-medium">
-          Date
-          <select id={`${prefix}-date`} disabled={locked} value={date} onChange={(event) => onChange({ arrival_date: event.target.value })} className={field}>
+      <div className="grid grid-cols-2 gap-5">
+        <label htmlFor={`${prefix}-date`} className="flex flex-col gap-1">
+          <span className="field-label">Date</span>
+          <select id={`${prefix}-date`} disabled={locked} value={date} onChange={(event) => onChange({ arrival_date: event.target.value })} className="field-line">
             {FLIGHT_DATES.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
-        <label htmlFor={`${prefix}-time`} className="flex flex-col gap-1.5 text-sm font-medium">
-          Time
-          <input id={`${prefix}-time`} readOnly={locked} value={time} onChange={(event) => onChange({ arrival_time: event.target.value })} className={field} />
+        <label htmlFor={`${prefix}-time`} className="flex flex-col gap-1">
+          <span className="field-label">Time</span>
+          <input id={`${prefix}-time`} readOnly={locked} value={time} onChange={(event) => onChange({ arrival_time: event.target.value })} className="field-line" />
         </label>
       </div>
-      <label htmlFor={`${prefix}-flight`} className="flex flex-col gap-1.5 text-sm font-medium">
-        Flight
-        <input id={`${prefix}-flight`} readOnly={locked} value={flight} onChange={(event) => onChange({ arrival_flight: event.target.value })} className={field} />
+      <label htmlFor={`${prefix}-flight`} className="flex flex-col gap-1">
+        <span className="field-label">Flight</span>
+        <input id={`${prefix}-flight`} readOnly={locked} value={flight} onChange={(event) => onChange({ arrival_flight: event.target.value })} className="field-line" />
       </label>
     </div>
   );
 }
 
-function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: string }) {
+function Toggle({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: string }) {
   return (
-    <button type="button" aria-pressed={pressed} onClick={onClick} className={["inline-flex h-11 cursor-pointer items-center rounded-full border px-4 text-[15px] font-medium", pressed ? "border-ink bg-ink text-paper" : "border-dashed border-[color-mix(in_srgb,var(--ink)_45%,transparent)] bg-transparent text-ink-2"].join(" ")}>
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={["btn h-11 min-w-[88px] border px-5 text-lg", pressed ? "border-burgundy bg-burgundy text-cream" : "border-[color-mix(in_srgb,var(--burgundy)_45%,transparent)] bg-transparent text-[var(--burgundy-soft)]"].join(" ")}
+    >
       {children}
     </button>
+  );
+}
+
+function Check() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M3 8.5l3.2 3.2L13 4.5" />
+    </svg>
   );
 }

@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
-import { AIRPORTS, EDIT_DEADLINE, EVENTS, FLIGHT_DATES } from "@/data/weddingData";
+import { AIRPORTS, EDIT_DEADLINE, EVENTS, FLIGHT_DATES, MEALS } from "@/data/weddingData";
 
 export const SLUGS = EVENTS.map((event) => event.slug);
 const AIRPORT_CODES = new Set(AIRPORTS.map((airport) => airport.code));
@@ -28,6 +28,7 @@ export type ResponseRow = {
   attending: "yes" | "no";
   guests: string[];
   events: Record<string, string[]>;
+  meal: Record<string, string>;
   dietary: Record<string, string>;
   note: string;
   flights_status: "none" | "added";
@@ -59,6 +60,7 @@ export type RsvpInput = {
   email: string;
   whatsapp: string;
   events: Record<string, string[]>;
+  meal: Record<string, string>;
   dietary: Record<string, string>;
   note: string;
 };
@@ -132,6 +134,7 @@ export function parseRsvp(body: Record<string, unknown>): RsvpInput | null {
     email,
     whatsapp: clip(body.whatsapp, LIMITS.phone),
     events: attending === "yes" ? eventsOf(body.events, guests) : Object.fromEntries(SLUGS.map((slug) => [slug, []])),
+    meal: attending === "yes" ? mealOf(body.meal, guests) : {},
     dietary: attending === "yes" ? dietaryOf(body.dietary, guests) : {},
     note: attending === "no" ? clip(body.note, LIMITS.note) : "",
     token: typeof body.token === "string" ? body.token : undefined,
@@ -141,6 +144,14 @@ export function parseRsvp(body: Record<string, unknown>): RsvpInput | null {
 function dietaryOf(value: unknown, guests: string[]) {
   const source = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   return Object.fromEntries(guests.map((name) => [name, clip(source[name], LIMITS.dietary)]));
+}
+
+function mealOf(value: unknown, guests: string[]) {
+  const source = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  return Object.fromEntries(guests.map((name) => {
+    const meal = clip(source[name], 20);
+    return [name, MEALS.includes(meal) ? meal : ""];
+  }));
 }
 
 export function formatDietary(dietary: Record<string, string>) {
@@ -227,6 +238,7 @@ async function readMock(): Promise<Store> {
 
 function normaliseResponse(row: Partial<ResponseRow>): ResponseRow {
   const dietary = row.dietary && typeof row.dietary === "object" ? row.dietary : parseDietary(String(row.dietary ?? ""));
+  const meal = row.meal && typeof row.meal === "object" ? row.meal : parseDietary(String(row.meal ?? ""));
   return {
     token: row.token ?? "",
     created_at: row.created_at ?? "",
@@ -237,6 +249,7 @@ function normaliseResponse(row: Partial<ResponseRow>): ResponseRow {
     attending: row.attending === "no" ? "no" : "yes",
     guests: row.guests ?? [],
     events: row.events ?? {},
+    meal,
     dietary,
     note: row.note ?? "",
     flights_status: row.flights_status === "added" ? "added" : "none",
@@ -250,7 +263,7 @@ async function writeMock(data: Store) {
   await fs.writeFile(FILE, `${JSON.stringify(data, null, 2)}\n`);
 }
 
-const RESPONSE_HEADER = ["token", "created_at", "updated_at", "lead_name", "email", "whatsapp", "attending", "guests", ...SLUGS, "dietary", "note", "flights_status", "flights_updated_at", "last_reminder_at"];
+const RESPONSE_HEADER = ["token", "created_at", "updated_at", "lead_name", "email", "whatsapp", "attending", "guests", ...SLUGS, "meal", "dietary", "note", "flights_status", "flights_updated_at", "last_reminder_at"];
 const FLIGHT_HEADER = [
   "token", "group", "guests",
   "arrival_airport", "arrival_date", "arrival_time", "arrival_flight",
@@ -271,6 +284,7 @@ function responseValues(rows: ResponseRow[]) {
       row.attending,
       row.guests.join("|"),
       ...SLUGS.map((slug) => (row.events[slug] ?? []).join("|")),
+      formatDietary(row.meal),
       formatDietary(row.dietary),
       row.note,
       row.flights_status,
@@ -302,6 +316,7 @@ function rowsToResponses(values: string[][]): ResponseRow[] {
     attending: row[index("attending")] === "no" ? "no" : "yes",
     guests: splitList(row[index("guests")] ?? ""),
     events: Object.fromEntries(SLUGS.map((slug) => [slug, splitList(index(slug) >= 0 ? row[index(slug)] ?? "" : "")])),
+    meal: parseDietary(index("meal") >= 0 ? row[index("meal")] ?? "" : ""),
     dietary: parseDietary(index("dietary") >= 0 ? row[index("dietary")] ?? "" : ""),
     note: row[index("note")] ?? "",
     flights_status: row[index("flights_status")] === "added" ? "added" : "none",
@@ -389,6 +404,7 @@ export async function upsertResponse(input: RsvpInput) {
     attending: input.attending,
     guests: input.guests,
     events: input.events,
+    meal: input.meal,
     dietary: input.dietary,
     note: input.note,
     flights_status: existing?.flights_status ?? "none",

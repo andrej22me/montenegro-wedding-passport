@@ -7,28 +7,29 @@ export default function Questions() {
   const [open, setOpen] = useState(() => FAQS.map((_, index) => index === 0));
 
   return (
-    <div className="flex flex-col border-b border-[var(--rule)]">
+    <div className="flex flex-col border-b border-[var(--hairline)]">
       {FAQS.map((item, index) => {
         const expanded = open[index];
         return (
-          <div
-            key={item.q}
-            className={index === 0 ? "border-t border-ink" : "border-t border-[var(--rule)]"}
-          >
+          <div key={item.q} className={index === 0 ? "border-t border-burgundy" : "border-t border-[var(--hairline)]"}>
             <button
               type="button"
               aria-expanded={expanded}
-              onClick={() =>
-                setOpen((current) => current.map((value, i) => (i === index ? !value : value)))
-              }
-              className="flex min-h-[58px] w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent p-0 text-left font-display text-xl text-ink"
+              onClick={() => setOpen((current) => current.map((value, i) => (i === index ? !value : value)))}
+              className="flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent p-0 text-left text-xl text-burgundy"
             >
               {item.q}
-              <span aria-hidden="true" className="w-5 text-center font-ui text-[22px]">
-                {expanded ? "−" : "+"}
-              </span>
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                className={`mr-1.5 shrink-0 text-terracotta transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-45" : ""}`}
+              >
+                <path d="M9 1v16M1 9h16" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              </svg>
             </button>
-            {expanded ? <p className="m-0 pb-4 text-base leading-normal">{item.a}</p> : null}
+            {expanded ? <p className="m-0 pb-5 text-lg leading-normal">{item.a}</p> : null}
           </div>
         );
       })}

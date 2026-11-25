@@ -30,8 +30,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   const event = EVENTS.find((item) => item.slug === slug);
   if (!event) return new Response("Not found", { status: 404 });
 
-  const lunch = EVENTS.find((item) => item.slug === "lunch");
-  const endIso = event.slug === "boat-day" && lunch ? lunch.startISO : plusHours(event.startISO, 3);
+  const endIso = plusHours(event.startISO, 3);
   const now = new Date();
   const dtstamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
   const ics = [

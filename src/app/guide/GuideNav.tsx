@@ -28,7 +28,7 @@ export default function GuideNav() {
   }, []);
 
   return (
-    <nav aria-label="On this page" className="sticky top-16 hidden h-fit w-[200px] shrink-0 flex-col gap-1 pt-2 min-[900px]:flex">
+    <nav aria-label="On this page" className="sticky top-[104px] hidden h-fit w-[200px] shrink-0 flex-col gap-1 pt-1 min-[900px]:flex min-[1024px]:top-[160px]">
       {SECTIONS.map((section) => {
         const current = active === section.id;
         return (
@@ -37,8 +37,8 @@ export default function GuideNav() {
             href={`#${section.id}`}
             aria-current={current ? "true" : undefined}
             className={[
-              "inline-flex min-h-11 items-center text-[15px] font-medium no-underline",
-              current ? "text-ink underline decoration-1 underline-offset-[6px]" : "text-ink-2",
+              "inline-flex min-h-11 items-center text-[13px] tracking-[0.2em] text-sea uppercase no-underline hover:text-olive-dark",
+              current ? "underline decoration-1 underline-offset-[6px]" : "",
             ].join(" ")}
           >
             {section.label}

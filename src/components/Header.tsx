@@ -2,34 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { COUPLE } from "@/data/weddingData";
+import { useEffect, useId, useState } from "react";
+import Logo from "@/components/Logo";
 
-const NAV = [
-  { label: "Weekend", href: "/weekend" },
-  { label: "Travel", href: "/guide#travel" },
-  { label: "Stay", href: "/guide#stay" },
+export const NAV = [
+  { label: "The weekend", href: "/weekend" },
+  { label: "Travel & stay", href: "/guide#travel" },
   { label: "Attire", href: "/guide#wear" },
-  { label: "FAQ", href: "/guide#questions" },
+  { label: "Questions", href: "/guide#questions" },
 ] as const;
 
 export type MapView = "map" | "list";
 
-const bar = "mx-auto flex h-full w-full max-w-[1200px] items-center justify-between px-5 min-[900px]:px-12";
+const caps = "text-[13px] tracking-[0.2em] uppercase no-underline";
 
 export default function Header({
   tone = "solid",
-  view = "map",
-  onViewChange,
 }: {
-  /** overlay: paper type over the home photo. weekend: translucent bar with the view switch. rsvp: link back to the weekend. */
-  tone?: "overlay" | "solid" | "weekend" | "rsvp";
-  view?: MapView;
-  onViewChange?: (view: MapView) => void;
+  /** weekend: laid over the map, with BACK in place of MENU on mobile. */
+  tone?: "solid" | "weekend";
 }) {
+  const overMap = tone === "weekend";
   const pathname = usePathname();
-  const onPhoto = tone === "overlay";
+  const menuId = useId();
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 0);
@@ -38,118 +35,98 @@ export default function Header({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <header
       className={[
-        "box-border",
-        tone === "weekend"
-          ? "absolute inset-x-0 top-0 z-20 h-[60px] bg-[color-mix(in_srgb,var(--paper)_94%,transparent)] text-ink"
-          : [
-              "sticky top-0 z-30 h-16 bg-paper text-ink",
-              scrolled ? "border-b border-[color-mix(in_srgb,var(--ink)_12%,transparent)]" : "border-b border-transparent",
-            ].join(" "),
+        "linen top-0 z-30 h-[104px] border-b text-burgundy min-[1024px]:h-32",
+        overMap ? "absolute inset-x-0" : "sticky",
+        overMap || scrolled || open ? "border-[var(--rule)]" : "border-transparent",
       ].join(" ")}
     >
-      {onViewChange ? (
-        <div
-          role="group"
-          aria-label="View"
-          className="absolute top-1/2 left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 gap-0.5 rounded-[3px] border border-[color-mix(in_srgb,var(--ink)_20%,transparent)] p-[3px]"
-        >
-          <ViewButton pressed={view === "map"} onClick={() => onViewChange("map")}>
-            Map
-          </ViewButton>
-          <ViewButton pressed={view === "list"} onClick={() => onViewChange("list")}>
-            List
-          </ViewButton>
-        </div>
-      ) : null}
-
-      <div className={bar}>
+      <div className="grid h-full grid-cols-[1fr_auto_1fr] items-center px-3 min-[1024px]:px-12">
+        {overMap ? (
+          <Link href="/" className={`${caps} flex h-11 items-center justify-self-start px-2 min-[1024px]:hidden`}>
+            Back
+          </Link>
+        ) : (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen((value) => !value)}
+            className={`${caps} h-11 cursor-pointer justify-self-start border-0 bg-transparent px-2 text-burgundy min-[1024px]:hidden`}
+          >
+            Menu
+          </button>
+        )}
         <Link
           href="/"
-          className="inline-flex min-h-11 min-w-11 items-center font-display text-2xl italic no-underline"
-          style={{ color: onPhoto ? undefined : "inherit" }}
+          aria-label="Nicole and Scott, home"
+          data-home-link=""
+          className="text-burgundy no-underline min-[1024px]:col-start-1 min-[1024px]:justify-self-start"
         >
-          {COUPLE.monogram}
+          <Logo width={62} className="min-[1024px]:hidden" />
+          <Logo width={78} className="max-[1023px]:hidden" />
         </Link>
-
-        <nav aria-label="Pages" className="hidden items-center gap-8 min-[900px]:flex">
+        <nav aria-label="Pages" className="hidden gap-11 min-[1024px]:flex">
           {NAV.map((item) => (
-            <NavLink key={item.href} href={item.href} current={item.href === pathname} />
-          ))}
-          <RsvpLink filled={!onPhoto} />
-        </nav>
-
-        <div className="min-[900px]:hidden">
-          {tone === "rsvp" ? (
-            <Link href="/weekend" className="inline-flex h-11 items-center text-[15px] font-medium no-underline">
-              The weekend
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={item.href === pathname ? "page" : undefined}
+              className="text-[13px] tracking-[0.22em] text-sea uppercase no-underline hover:text-olive-dark aria-[current=page]:underline"
+            >
+              {item.label}
             </Link>
-          ) : (
-            <RsvpLink filled={!onPhoto} />
-          )}
-        </div>
+          ))}
+        </nav>
+        <Link
+          href="/rsvp"
+          className={`${caps} flex h-11 items-center justify-self-end px-2 min-[1024px]:hidden`}
+        >
+          RSVP
+        </Link>
+        <Link
+          href="/rsvp"
+          className="btn btn-outline hidden h-[46px] justify-self-end px-[26px] text-[13px] tracking-[0.22em] text-burgundy min-[1024px]:inline-flex"
+        >
+          RSVP
+        </Link>
       </div>
+
+      <nav
+        id={menuId}
+        aria-label="Menu"
+        hidden={overMap || !open}
+        className="linen absolute inset-x-0 top-full border-b border-[var(--rule)] px-[30px] pt-2 pb-6 min-[1024px]:hidden"
+      >
+        {NAV.map((item, index) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setOpen(false)}
+            className={[
+              "flex min-h-14 items-center justify-center text-[15px] tracking-[0.22em] text-olive uppercase no-underline",
+              index > 0 ? "border-t border-[var(--hairline)]" : "",
+            ].join(" ")}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
-  );
-}
-
-function NavLink({ href, current }: { href: string; current: boolean }) {
-  const label = NAV.find((item) => item.href === href)?.label;
-  return (
-    <Link
-      href={href}
-      aria-current={current ? "page" : undefined}
-      className={[
-        "inline-flex h-11 items-center text-[15px] font-medium no-underline",
-        current ? "underline decoration-1 underline-offset-[6px]" : "",
-      ].join(" ")}
-    >
-      {label}
-    </Link>
-  );
-}
-
-function RsvpLink({ filled }: { filled: boolean }) {
-  const pathname = usePathname();
-  const current = pathname === "/rsvp";
-  return (
-    <Link
-      href="/rsvp"
-      aria-current={current ? "page" : undefined}
-      className={[
-        "inline-flex h-11 items-center rounded-[2px] px-4 text-sm font-medium no-underline",
-        filled
-          ? "bg-ink text-paper hover:text-paper"
-          : "bg-paper text-ink hover:text-ink min-[900px]:bg-ink min-[900px]:text-paper min-[900px]:hover:text-paper",
-      ].join(" ")}
-    >
-      RSVP
-    </Link>
-  );
-}
-
-function ViewButton({
-  pressed,
-  onClick,
-  children,
-}: {
-  pressed: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={[
-        "h-11 cursor-pointer rounded-[2px] border-0 px-3.5 text-sm font-medium",
-        pressed ? "bg-ink text-paper" : "bg-transparent text-ink",
-      ].join(" ")}
-    >
-      {children}
-    </button>
   );
 }

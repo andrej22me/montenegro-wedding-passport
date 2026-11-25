@@ -1,18 +1,30 @@
 export type Cam = { cx: number; cy: number; w: number; ys: number; xs: number };
 
-export const HEADER_H = 60;
-export const OVERVIEW_SHEET = 236;
-export const STOP_SHEET = 384;
+export const OVERVIEW_SHEET = 250;
+export const STOP_SHEET = 300;
 export const DESKTOP_PANEL = 400;
 export const DESKTOP_MIN = 900;
+/** Map units that must stay in view on desktop: the three stops with their labels and medallions. */
+const DESKTOP_SPAN = { w: 860, h: 700 };
 
-export function anchor(W: number, H: number, index: number | null) {
+export function headerHeight(W: number) {
+  return W >= 1024 ? 128 : 104;
+}
+
+export function anchor(W: number, H: number, index: number | null, header = headerHeight(W), panel = DESKTOP_PANEL) {
   const desktop = W >= DESKTOP_MIN;
   if (desktop) {
-    return { desktop, xs: DESKTOP_PANEL + (W - DESKTOP_PANEL) / 2, ys: HEADER_H + (H - HEADER_H) / 2 };
+    const free = H - header;
+    return { desktop, xs: panel + (W - panel) / 2, ys: header + free * (index == null ? 0.5 : 0.6) };
   }
-  const sheet = index == null ? OVERVIEW_SHEET : STOP_SHEET;
-  return { desktop, xs: W / 2, ys: HEADER_H + (H - HEADER_H - sheet) / 2 };
+  if (index == null) return { desktop, xs: W / 2, ys: header + (H - header - OVERVIEW_SHEET) / 2 };
+  // 470px on an 844px screen: low in the space above the sheet, so the medallion has room above the pin.
+  return { desktop, xs: W / 2, ys: header + (H - header - STOP_SHEET) * 0.846 };
+}
+
+/** Visible width (map units) for the desktop overview, so the whole journey fits beside the panel. */
+export function desktopOverviewWidth(W: number, H: number, header = headerHeight(W), panel = DESKTOP_PANEL) {
+  return Math.max((DESKTOP_SPAN.w * W) / (W - panel), (DESKTOP_SPAN.h * W) / (H - header));
 }
 
 export function frame(cam: Cam, W: number, H: number) {
