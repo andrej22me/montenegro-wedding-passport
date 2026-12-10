@@ -4,6 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import Logo from "@/components/Logo";
+import { EVENTS } from "@/data/weddingData";
+
+/** The three days under "The weekend", each with its own page. */
+export const DAYS_NAV = EVENTS.map((event) => ({
+  label: event.slug === "wedding" ? "The wedding day" : event.title,
+  day: event.day,
+  href: `/weekend/${event.slug}`,
+}));
 
 export const NAV = [
   { label: "The weekend", href: "/weekend" },
@@ -82,16 +90,45 @@ export default function Header({
           <Logo width={78} className="max-[1023px]:hidden" />
         </Link>
         <nav aria-label="Pages" className="hidden gap-11 min-[1024px]:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={item.href === pathname ? "page" : undefined}
-              className="text-[13px] tracking-[0.22em] text-sea uppercase no-underline hover:text-olive-dark aria-[current=page]:underline"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) =>
+            item.href === "/weekend" ? (
+              <div key={item.href} className="group relative">
+                <Link
+                  href={item.href}
+                  aria-current={pathname.startsWith("/weekend") ? "page" : undefined}
+                  className="text-[13px] tracking-[0.22em] text-sea uppercase no-underline hover:text-olive-dark aria-[current=page]:underline"
+                >
+                  {item.label}
+                </Link>
+                {/* Opens on hover and on keyboard focus; the link itself still goes to the map. */}
+                <div className="invisible absolute top-full left-1/2 z-40 -translate-x-1/2 pt-5 opacity-0 transition-opacity duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <ul className="linen m-0 flex w-[340px] list-none flex-col border border-gold/60 p-2 shadow-card">
+                    {DAYS_NAV.map((day) => (
+                      <li key={day.href}>
+                        <Link
+                          href={day.href}
+                          aria-current={day.href === pathname ? "page" : undefined}
+                          className="flex items-baseline justify-between gap-3 px-4 py-3 no-underline hover:bg-ivory aria-[current=page]:bg-ivory"
+                        >
+                          <span className="text-[13px] tracking-[0.2em] whitespace-nowrap text-olive uppercase">{day.label}</span>
+                          <span className="font-script text-[22px] leading-none text-terracotta">{day.day}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={item.href === pathname ? "page" : undefined}
+                className="text-[13px] tracking-[0.22em] text-sea uppercase no-underline hover:text-olive-dark aria-[current=page]:underline"
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
         <Link
           href="/rsvp"
@@ -114,17 +151,31 @@ export default function Header({
         className="linen absolute inset-x-0 top-full border-b border-[var(--rule)] px-[30px] pt-2 pb-6 min-[1024px]:hidden"
       >
         {NAV.map((item, index) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={() => setOpen(false)}
-            className={[
-              "flex min-h-14 items-center justify-center text-[15px] tracking-[0.22em] text-olive uppercase no-underline",
-              index > 0 ? "border-t border-[var(--hairline)]" : "",
-            ].join(" ")}
-          >
-            {item.label}
-          </Link>
+          <div key={item.href} className={index > 0 ? "border-t border-[var(--hairline)]" : ""}>
+            <Link
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="flex min-h-14 items-center justify-center text-[15px] tracking-[0.22em] text-olive uppercase no-underline"
+            >
+              {item.label}
+            </Link>
+            {item.href === "/weekend" ? (
+              <ul className="m-0 mb-3 flex list-none flex-col items-center p-0">
+                {DAYS_NAV.map((day) => (
+                  <li key={day.href}>
+                    <Link
+                      href={day.href}
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-11 items-baseline gap-3 no-underline"
+                    >
+                      <span className="font-script text-[22px] leading-none text-terracotta">{day.day}</span>
+                      <span className="text-[13px] tracking-[0.2em] text-burgundy uppercase">{day.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         ))}
       </nav>
     </header>

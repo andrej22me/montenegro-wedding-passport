@@ -1,31 +1,42 @@
-/* Elegant (save-the-date) direction. Replaces the colour and font tokens in tokens.css. */
-/* Fonts: Cottage Dreams (serif: Thin 300 and Regular 400, each with italic) and Cottage Dreams Script
-   (Script Thin 300, Script 400), self-hosted from src/fonts via next/font/local. */
+/* Revision direction (Adriatic Events notes, December 2026).
+   Fonts: option 1. Serif = Cormorant Garamond (reads as Cormorant SC in capitals).
+   Script = Pinyon Script, the closest free copperplate to Anastasica Script; swap --font-script once the Anastasica
+   web licence is bought. Both load through next/font in app/layout.tsx. */
 :root {
-  /* next/font sets --font-cottage, --font-cottage-script and --font-cormorant on <html>. */
-  --font-script: var(--font-cottage-script), cursive;
-  --font-serif: var(--font-cottage), Garamond, "Times New Roman", serif;
+  --font-script: var(--font-pinyon), "Snell Roundhand", cursive;
+  --font-serif: var(--font-cormorant), Garamond, "Times New Roman", serif;
 
-  /* Paper */
-  --linen: #E9E2D4;          /* page background, with linen.jpg tiled at 256px */
-  --paper: #F3EEE4;          /* raised cards, map sheet */
-  /* Text colours, each with one job (contrast measured on --linen) */
-  --burgundy: #6B1D24;       /* names, body, times, places (8.9:1) */
-  --olive: #4E5233;          /* titles in capitals (6.3:1) */
-  --terracotta: #9C4A2B;     /* script accents: day names, "Dress code", links in script (4.8:1, use at 20px+) */
-  --sea: #46676C;            /* small caps labels, nav, Directions (4.8:1) */
-  --script-red: #7A1830;     /* script text on the save-the-date painting, matches the printed card */
-  /* Surfaces */
-  --olive-dark: #3E4029;     /* RSVP band and reply card */
-  --cream: #EFE6D6;          /* text on olive */
-  --sand: #E3CDB0;           /* script on olive */
-  --map-sea: #A9CEE3;        /* map water, matches the save-the-date sea */
-  --rule: rgba(107, 29, 36, 0.22);
-  --shadow-card: 0 1px 0 rgba(255,255,255,.6) inset, 0 14px 30px rgba(62,64,41,.13), 0 2px 6px rgba(62,64,41,.08);
+  /* Revision palette. One colour per chapter; gold for ornament only, never text on paper. */
+  --oxblood: #641F2B;        /* passport cover, crest, primary actions */
+  --burgundy-rich: #792F3D;  /* Chapter II, the wedding at Citadela */
+  --cypress: #304D3B;        /* Chapter I, Herceg Novi; botanicals, capitals titles */
+  --adriatic: #315C73;       /* Chapter III, Tivat; map water, links, small labels */
+  --terracotta-warm: #B86B50;/* stamps, rooftops, script highlights */
+  --gold: #B69A60;           /* foil, rules, ornament */
+  --gold-light: #D9C48F;     /* gold on dark chapter surfaces */
+  --ivory: #F8F2E7;          /* reading surfaces, forms, cards */
+  --parchment: #E8DCC5;      /* journal pages, map land, page ground */
+
+  /* Older token names, kept so every page picks up the new palette. Each now points at a revision colour. */
+  --linen: var(--parchment);        /* page ground (solid); textured version below */
+  --paper-tint: #FCF4E4;            /* multiplied over linen.jpg, turns the linen into parchment */
+  --paper: var(--ivory);            /* raised cards, map sheet */
+  --burgundy: var(--oxblood);       /* names, body, times, places */
+  --olive: var(--cypress);          /* titles in capitals */
+  --terracotta: var(--terracotta-warm); /* script accents: day names, "Dress code" (20px+) */
+  --sea: var(--adriatic);           /* small caps labels, nav, Directions */
+  --script-red: #7A1830;            /* script on the save-the-date painting, matches the printed card */
+  --olive-dark: var(--oxblood);     /* RSVP band and reply card */
+  --cream: var(--ivory);            /* text on dark surfaces */
+  --sand: var(--gold-light);        /* script on dark surfaces */
+  --map-sea: #B9D3DE;               /* map water, a pale wash of Adriatic blue */
+  --rule: rgba(100, 31, 43, 0.22);
+  --shadow-card: 0 1px 0 rgba(255,255,255,.6) inset, 0 14px 30px rgba(70,40,30,.13), 0 2px 6px rgba(70,40,30,.08);
 }
 .logo-mask { background-color: currentColor; mask: url("/images/elegant/logo/ns-logo-mask.png") center / contain no-repeat; }
-.linen { background: var(--linen) url("/images/elegant/linen.jpg") repeat; background-size: 256px 256px; }
-/* Paper grain over olive and over the map: an extra .linen layer with mix-blend-mode: multiply at .35 to .55 opacity. */
+/* Parchment: the linen texture multiplied by a warm tint. */
+.linen { background: var(--paper-tint) url("/images/elegant/linen.jpg") repeat; background-size: 256px 256px; background-blend-mode: multiply; }
+/* Paper grain over dark surfaces and over the map: an extra .linen layer with mix-blend-mode: multiply at .35 to .55 opacity. */
 
 /* Handwriting reveal for script text */
 .write-in { display: inline-block; clip-path: inset(-20% 100% -20% 0); animation: write-in 2.2s cubic-bezier(.45,.05,.35,1) forwards; }

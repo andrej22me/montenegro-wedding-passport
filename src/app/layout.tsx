@@ -1,41 +1,26 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond } from "next/font/google";
-import localFont from "next/font/local";
+import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
 import { preload } from "react-dom";
 import { COUPLE } from "@/data/weddingData";
 import "./globals.css";
 
-const cottage = localFont({
-  src: [
-    { path: "../fonts/cottage-dreams/cottagedreams-thin-webfont.woff2", weight: "300", style: "normal" },
-    { path: "../fonts/cottage-dreams/cottagedreams-thin-italic-webfont.woff2", weight: "300", style: "italic" },
-    { path: "../fonts/cottage-dreams/cottagedreams-webfont.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/cottage-dreams/cottagedreams-italic-webfont.woff2", weight: "400", style: "italic" },
-  ],
-  display: "swap",
-  variable: "--font-cottage",
-  fallback: ["Garamond", "Times New Roman", "serif"],
-});
-
-const cottageScript = localFont({
-  src: [
-    { path: "../fonts/cottage-dreams/cottagedreams-scriptthin-webfont.woff2", weight: "300", style: "normal" },
-    { path: "../fonts/cottage-dreams/cottagedreams-script-webfont.woff2", weight: "400", style: "normal" },
-  ],
-  display: "swap",
-  variable: "--font-cottage-script",
-  fallback: ["Snell Roundhand", "cursive"],
-});
-
-// Passport intro and cover only. Not preloaded, so other pages don't download it.
+// The site serif (option 1 of the revision notes: Cormorant, read as Cormorant SC in capitals).
 const cormorant = Cormorant_Garamond({
   subsets: ["latin", "latin-ext"],
   display: "swap",
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
-  preload: false,
   fallback: ["Cormorant Garamond", "Garamond", "serif"],
+});
+
+// The site script. Stand-in for Anastasica Script (option 1) until its web licence is bought.
+const pinyon = Pinyon_Script({
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  weight: "400",
+  variable: "--font-pinyon",
+  fallback: ["Snell Roundhand", "cursive"],
 });
 
 /** Runs before first paint so a returning visitor (or /?skip) never sees the passport entry flash. */
@@ -51,7 +36,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   preload("/images/elegant/linen.jpg", { as: "image", fetchPriority: "high" });
   return (
-    <html lang="en" className={`${cottage.variable} ${cottageScript.variable} ${cormorant.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${cormorant.variable} ${pinyon.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <noscript>

@@ -1,0 +1,370 @@
+/* The weekend, sailed by scrolling. See BayJourney.tsx. */
+
+.bay {
+  --hdr: 104px;
+  position: relative;
+  /* one screen to stick, then the journey's scroll length */
+  height: calc(100svh + var(--units) * 40svh);
+}
+@media (min-width: 1024px) {
+  .bay { --hdr: 128px; }
+}
+
+.bay-stick {
+  position: sticky;
+  top: var(--hdr);
+  height: calc(100svh - var(--hdr));
+  overflow: hidden;
+  container-type: size;
+  /* the same parchment as the page, so the painting's paper becomes the page */
+  background: var(--paper-tint) url("/images/elegant/linen.jpg") repeat;
+  background-size: 256px 256px;
+  background-blend-mode: multiply;
+  isolation: isolate;
+}
+
+.bay-vp {
+  position: absolute;
+  inset: 0;
+  perspective: 1150px;
+  /* soft top and bottom, so the section starts and ends in the page */
+  -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+  mix-blend-mode: multiply;
+}
+.bay-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.bay-plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.bay-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+  user-select: none;
+  /* multiplied onto the parchment, so lift it a touch to keep the sea and greens fresh */
+  filter: saturate(1.18) brightness(1.03);
+}
+.bay-route {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.bay-over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bay-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.bay-label span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #5e4634;
+  text-shadow: 0 0 6px var(--paper-tint), 0 0 3px var(--paper-tint);
+}
+.bay-label.is-bay span,
+.bay-label.is-sea span {
+  font-family: var(--font-script);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--adriatic);
+  text-shadow: none;
+}
+.bay-label.is-sea span { font-size: 40px; opacity: 0.85; }
+
+.bay-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+.bay-pin-in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.bay-pin-l {
+  padding: 4px 10px 3px;
+  background: rgba(252, 244, 228, 0.94);
+  box-shadow: 0 2px 10px rgba(70, 40, 30, 0.12);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tone);
+}
+.bay-pin svg { display: block; filter: drop-shadow(0 2px 2px rgba(70, 40, 30, 0.25)); }
+.bay-pin:focus-visible .bay-pin-l { outline: 2px solid var(--tone); outline-offset: 2px; }
+
+.bay-boat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform;
+}
+.bay-boat img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 104px;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -80%);
+  display: block;
+}
+
+/* The venue: a full-screen scene (the painting extended into washes) revealed through a paint bloom. */
+.bay-scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  will-change: transform, opacity, mask-size;
+  -webkit-mask-image: url("/images/elegant/map/bloom.png");
+  mask-image: url("/images/elegant/map/bloom.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.bay-scene img {
+  position: absolute;
+  max-width: none;
+  display: block;
+}
+/* 2560 x 1440, painting centred at 64% / 50%, where the camera lands */
+.bay-scene img {
+  --h: max(100cqh, calc(100cqw * 0.5625));
+  height: var(--h);
+  width: calc(var(--h) * 1.77778);
+  left: calc(64cqw - 0.64 * var(--h) * 1.77778);
+  top: calc(50cqh - 0.5 * var(--h));
+}
+/* 1200 x 2000, painting centred at 50% / 33% */
+.bay.is-mobile .bay-scene img {
+  --w: max(100cqw, calc(100cqh * 0.6));
+  width: var(--w);
+  height: calc(var(--w) / 0.6);
+  left: calc(50cqw - 0.5 * var(--w));
+  top: calc(33cqh - 0.33 * var(--w) / 0.6);
+}
+
+.bay-card {
+  position: absolute;
+  left: clamp(32px, 6vw, 112px);
+  top: 50%;
+  margin-top: -230px;
+  width: min(390px, 34cqw);
+  box-sizing: border-box;
+  padding: 34px 36px 30px;
+  background: rgba(252, 246, 234, 0.96);
+  box-shadow: 0 18px 48px rgba(70, 40, 30, 0.14), 0 1px 0 rgba(70, 40, 30, 0.06);
+  color: var(--oxblood);
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.bay-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(182, 154, 96, 0.55);
+  pointer-events: none;
+}
+.bay-card.is-grand::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(182, 154, 96, 0.35);
+  pointer-events: none;
+}
+.bay-card p { margin: 0; }
+.bay-kicker {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+.bay-venue {
+  margin: 6px 0 0;
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--tone);
+}
+.bay-title {
+  margin-top: 4px !important;
+  font-size: 14px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.bay-when {
+  margin-top: 16px !important;
+  font-size: 20px;
+  font-style: italic;
+}
+.bay-desc {
+  margin-top: 10px !important;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.bay-dress {
+  margin-top: 10px !important;
+  font-size: 17px;
+}
+.bay-dress span {
+  font-family: var(--font-script);
+  font-size: 24px;
+  color: var(--terracotta);
+  margin-right: 6px;
+}
+.bay-go {
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--oxblood);
+  transition: background 0.2s, color 0.2s;
+}
+.bay-go:hover { background: var(--tone); border-color: var(--tone); color: var(--ivory); }
+.bay-stamp {
+  position: absolute;
+  right: -34px;
+  bottom: -30px;
+  width: 132px;
+  height: auto;
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+.bay-stamp.is-round { width: 108px; }
+
+.bay-tabs {
+  position: absolute;
+  left: clamp(24px, 4vw, 64px);
+  top: 26px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: rgba(252, 244, 228, 0.9);
+  box-shadow: 0 2px 14px rgba(70, 40, 30, 0.08);
+  transition: opacity 0.4s;
+  opacity: 0;
+  visibility: hidden;
+}
+.bay-tab {
+  min-height: 48px;
+  padding: 4px 14px 6px;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  color: var(--oxblood);
+  opacity: 0.6;
+  transition: opacity 0.3s, border-color 0.3s;
+}
+.bay-tab[aria-current="step"] { opacity: 1; border-bottom-color: var(--tone); }
+.bay-tab:hover { opacity: 1; }
+.bay-tab-day { font-family: var(--font-script); font-size: 26px; line-height: 1.1; color: var(--tone); }
+.bay-tab-place { font-size: 10px; letter-spacing: 0.26em; white-space: nowrap; }
+
+.bay-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--oxblood);
+  pointer-events: none;
+}
+.bay-hint svg { animation: bay-nudge 2.4s ease-in-out infinite; }
+@keyframes bay-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+/* Phones: the painting above, the details below. */
+.bay.is-mobile .bay-card {
+  left: 14px;
+  right: 14px;
+  top: auto;
+  bottom: 14px;
+  margin: 0;
+  width: auto;
+  padding: 20px 22px 18px;
+  text-align: center;
+}
+.bay.is-mobile .bay-venue { font-size: 34px; }
+.bay.is-mobile .bay-title { font-size: 12px; }
+.bay.is-mobile .bay-when { margin-top: 8px !important; font-size: 18px; }
+.bay.is-mobile .bay-desc,
+.bay.is-mobile .bay-dress { display: none; }
+.bay.is-mobile .bay-go { margin-top: 12px; }
+.bay.is-mobile .bay-stamp { width: 84px; right: -8px; bottom: auto; top: -44px; }
+.bay.is-mobile .bay-tabs {
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+}
+.bay.is-mobile .bay-tab { padding: 2px 9px 4px; }
+.bay.is-mobile .bay-tab-place { font-size: 9px; letter-spacing: 0.18em; }
+.bay.is-mobile .bay-tab-day { font-size: 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bay-hint svg { animation: none; }
+}

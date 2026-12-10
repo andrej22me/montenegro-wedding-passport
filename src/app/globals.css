@@ -14,6 +14,14 @@
   --color-map-sea: var(--map-sea);
   --color-paper: var(--paper);
   --color-sea: var(--sea);
+  --color-oxblood: var(--oxblood);
+  --color-burgundy-rich: var(--burgundy-rich);
+  --color-cypress: var(--cypress);
+  --color-adriatic: var(--adriatic);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-ivory: var(--ivory);
+  --color-parchment: var(--parchment);
 }
 
 @utility font-script {
@@ -31,8 +39,9 @@ html[data-intro="seen"] .passport-intro {
 
 @layer base {
   html {
-    background: var(--linen) url("/images/elegant/linen.jpg") repeat;
+    background: var(--paper-tint) url("/images/elegant/linen.jpg") repeat;
     background-size: 256px 256px;
+    background-blend-mode: multiply;
     color: var(--burgundy);
   }
 
@@ -45,7 +54,7 @@ html[data-intro="seen"] .passport-intro {
   p,
   li,
   dd {
-    font-weight: 300;
+    font-weight: 400;
   }
 
   a {

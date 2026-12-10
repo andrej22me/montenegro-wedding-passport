@@ -1,11 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
+import Countdown from "@/components/Countdown";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SaveTheDateCard from "@/components/SaveTheDateCard";
+import BayJourney from "@/components/bay/BayJourney";
 import WaxSeal from "@/components/WaxSeal";
 import { PassportEntry } from "@/components/entry/PassportEntry";
 import { COUPLE, ENTRY_VISA } from "@/data/weddingData";
-import HomeMap from "./HomeMap";
 
 const GUIDE_LINKS = [
   { label: "Travel & stay", href: "/guide#travel" },
@@ -67,10 +69,32 @@ export default function HomePage() {
           <h2 id="weekend-title" className="m-0 text-center text-[26px] font-medium tracking-[0.22em] text-olive uppercase min-[900px]:text-[32px]">
             The weekend
           </h2>
-          <HomeMap />
+          <BayJourney />
         </section>
 
-        <section className="relative mt-16 bg-olive-dark text-cream min-[900px]:mt-6">
+        {/* The couple: their photo in an arch, a few lines from them and the countdown to the wedding. */}
+        <section aria-labelledby="couple-title" className={`${shell} mt-14 grid items-center gap-10 px-6 min-[900px]:mt-20 min-[900px]:grid-cols-[minmax(0,440px)_minmax(0,1fr)] min-[900px]:gap-[clamp(48px,6vw,96px)] min-[900px]:px-12`}>
+          <div className="relative mx-auto w-full max-w-[360px] min-[900px]:max-w-none">
+            <div className="rounded-t-full border border-gold bg-ivory p-2 shadow-card">
+              <div className="relative aspect-[3/4] overflow-hidden rounded-t-full">
+                <Image src={COUPLE.photo} alt={COUPLE.photoAlt} fill sizes="(min-width: 900px) 440px, 360px" className="object-cover object-[50%_70%]" />
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col items-center text-center min-[900px]:items-start min-[900px]:text-left">
+            <p className="m-0 text-[13px] tracking-[0.32em] text-olive uppercase">From the journal</p>
+            <h2 id="couple-title" className="m-0 mt-2 font-script text-[64px] leading-[1.05] font-normal text-oxblood min-[900px]:text-[84px]">
+              {first} <span className="text-terracotta">&amp;</span> {second}
+            </h2>
+            <p className="m-0 mt-4 max-w-[480px] text-[22px] leading-[1.5] italic">{COUPLE.story}</p>
+            <div className="mt-10 flex w-full flex-col items-center border-t border-gold/50 pt-8 min-[900px]:items-start">
+              <p className="m-0 mb-5 font-script text-[30px] text-terracotta">Until we say yes</p>
+              <Countdown to={COUPLE.weddingISO} className="min-[900px]:-ml-6" />
+            </div>
+          </div>
+        </section>
+
+        <section className="relative mt-24 bg-olive-dark text-cream min-[900px]:mt-28">
           <div className="linen grain" aria-hidden="true" />
           <div
             className="absolute top-[-42px] left-1/2 min-[900px]:top-[-48px]"

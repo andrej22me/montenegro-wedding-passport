@@ -17,9 +17,9 @@ function esc(value: string) {
 }
 
 /* Email clients ignore CSS variables, so the token values are written out. */
-const LINEN = "#E9E2D4";
-const BURGUNDY = "#6B1D24";
-const CREAM = "#EFE6D6";
+const LINEN = "#E8DCC5";
+const BURGUNDY = "#641F2B";
+const CREAM = "#F8F2E7";
 const SERIF = "'Cottage Dreams',Garamond,Georgia,'Times New Roman',serif";
 const SCRIPT = "'Cottage Dreams Script','Snell Roundhand',cursive";
 

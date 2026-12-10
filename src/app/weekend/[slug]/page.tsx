@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import Stamp from "@/components/Stamp";
 import { EVENTS, type WeddingEvent } from "@/data/weddingData";
 
 export const dynamicParams = false;
@@ -18,6 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: event?.title ?? "The weekend" };
 }
 
+const TONE = { cypress: "var(--cypress)", burgundy: "var(--burgundy-rich)", adriatic: "var(--adriatic)" } as const;
+
 const capsLink = "flex min-h-11 items-center text-[13px] tracking-[0.22em] text-sea uppercase no-underline hover:text-olive-dark";
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -30,25 +33,38 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="flex min-h-dvh flex-col text-burgundy">
       <Header />
-      <main className="flex-1 px-[30px] pt-10 pb-16 min-[900px]:pt-20 min-[900px]:pb-24">
-        <article className="mx-auto flex max-w-[640px] flex-col items-center text-center">
-          <p className="m-0 font-script text-[52px] leading-none text-terracotta min-[900px]:text-[64px]">{event.day}</p>
-          <h1 className="m-0 mt-1 text-[26px] font-medium tracking-[0.2em] text-olive uppercase min-[900px]:text-[32px] min-[900px]:tracking-[0.22em]">
-            {event.title}
-          </h1>
-          <div className="mt-7 flex w-full justify-center min-[900px]:mt-9">
-            <Image
-              src={event.image}
-              alt={event.alt}
-              width={1100}
-              height={event.slug === "farewell" ? 572 : 733}
-              priority
-              sizes="(min-width: 900px) 420px, 320px"
-              className="h-auto w-full max-w-[320px] min-[900px]:max-w-[420px]"
-            />
+      <main className="flex-1">
+        {/* Hero in the chapter colour, framed in gold. The wedding gets a second rule. */}
+        <section className="relative overflow-hidden px-[22px] pt-10 pb-14 text-ivory min-[900px]:pt-16 min-[900px]:pb-20" style={{ background: TONE[event.tone] }}>
+          <div className="linen grain" aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-3 border border-gold/70 min-[900px]:inset-6" aria-hidden="true" />
+          {event.slug === "wedding" ? (
+            <div className="pointer-events-none absolute inset-[18px] border border-gold/40 min-[900px]:inset-[34px]" aria-hidden="true" />
+          ) : null}
+          <div className="relative mx-auto flex max-w-[640px] flex-col items-center text-center">
+            <p className="m-0 text-[12px] tracking-[0.32em] text-gold-light uppercase">{`Chapter ${event.numeral} · ${event.day}`}</p>
+            <h1 className="m-0 mt-2 text-[46px] leading-[1.05] font-medium italic min-[900px]:text-[68px]">{event.venue}</h1>
+            <p className="m-0 mt-2 text-[15px] tracking-[0.26em] uppercase">{event.title}</p>
+            <div className="relative mt-8 w-full max-w-[300px] min-[900px]:mt-10 min-[900px]:max-w-[400px]">
+              <div
+                className="rounded-t-full border border-gold bg-ivory p-2 shadow-[0_24px_50px_rgba(20,10,8,0.35)]"
+                style={{ outline: event.slug === "wedding" ? "1px solid var(--gold)" : undefined, outlineOffset: 6 }}
+              >
+                <div className="relative aspect-[4/5] overflow-hidden rounded-t-full">
+                  <Image src={event.painting} alt={event.paintingAlt} fill priority sizes="(min-width: 900px) 400px, 300px" className="object-cover" />
+                </div>
+              </div>
+              <Stamp
+                event={event}
+                className={`absolute -right-6 -bottom-6 h-auto -rotate-[10deg] drop-shadow-md min-[900px]:-right-12 ${event.stamp === "round" ? "w-[104px] min-[900px]:w-[128px]" : "w-[132px] min-[900px]:w-[164px]"}`}
+              />
+            </div>
+            <p className="m-0 mt-9 text-xl italic min-[900px]:text-[24px]">{event.whenLong}</p>
+            <p className="m-0 text-[19px] min-[900px]:text-xl">{`${event.venue}, ${event.place}`}</p>
           </div>
-          <p className="m-0 mt-7 text-xl min-[900px]:text-[22px]">{event.whenLong}</p>
-          <p className="m-0 text-[19px] min-[900px]:text-xl">{`${event.venue}, ${event.place}`}</p>
+        </section>
+
+        <article className="mx-auto flex max-w-[640px] flex-col items-center px-[30px] pt-6 text-center">
           <p className="m-0 mt-6 max-w-[520px] text-[19px] leading-relaxed min-[900px]:text-xl">{event.description}</p>
           <span className="mt-8 text-[56px] leading-none font-medium tracking-[0.14em] text-terracotta min-[900px]:text-[72px]">TBD</span>
           <p className="m-0 mt-3 flex items-baseline gap-2.5">
@@ -76,7 +92,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </Link>
         </article>
 
-        <nav aria-label="Other days" className="mx-auto mt-12 grid max-w-[640px] grid-cols-2 border-t border-[var(--hairline)] min-[900px]:mt-16">
+        <nav aria-label="Other days" className="mx-[30px] mt-12 mb-16 grid grid-cols-2 border-t border-[var(--hairline)] min-[700px]:mx-auto min-[700px]:max-w-[640px] min-[900px]:mt-16 min-[900px]:mb-24">
           {prev ? <DayLink event={prev} direction={-1} /> : <span />}
           {next ? <DayLink event={next} direction={1} /> : <span />}
         </nav>

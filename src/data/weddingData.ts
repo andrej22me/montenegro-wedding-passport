@@ -16,6 +16,11 @@ export const COUPLE = {
   replyByScript: "by the first of May",
   region: "Budva · Montenegro",
   wedding: { when: "Sat, Aug 7 · 6 PM", where: "The Citadela, Budva", aside: "The wedding · Saturday, August 7 · 6 PM · The Citadela, Budva" },
+  /** Closing section of the home page. `story` is a placeholder until Nicole and Scott send their lines. */
+  photo: "/images/elegant/couple.webp",
+  photoAlt: "Nicole and Scott in a stone courtyard at dusk",
+  story: "[A few lines from Nicole and Scott]",
+  weddingISO: "2027-08-07T18:00:00+02:00",
 };
 
 export const SAVE_THE_DATE = {
@@ -73,6 +78,12 @@ export interface WeddingEvent {
   description: string; // shown on the event page and, clamped, in the map panel
   image: string;
   alt: string;
+  /** Watercolor of the venue, shown when the map zooms in and on the event page. */
+  painting: string;
+  paintingAlt: string;
+  /** Chapter colour (see --cypress, --burgundy-rich, --adriatic) and passport stamp shape. */
+  tone: "cypress" | "burgundy" | "adriatic";
+  stamp: "round" | "rect" | "oval";
   mapsUrl: string | null; // null = pier not confirmed yet
   lon: number;
   lat: number;
@@ -90,6 +101,7 @@ export const EVENTS: WeddingEvent[] = [
     startISO: "2027-08-06T20:00:00+02:00",
     title: "Rehearsal dinner", venue: "Savina", place: "Herceg Novi", placeCaps: "HERCEG NOVI", dress: "Cocktail", description: "[Description from Nicole and Scott]",
     image: "/images/elegant/drawings/savina.webp", alt: "Ink drawing of the Savina monastery with its bell tower and pines",
+    painting: "/images/elegant/venues/savina.webp", paintingAlt: "Watercolor of a stone terrace under a grape pergola, with long tables above the bay", tone: "cypress", stamp: "round",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Savina+Herceg+Novi",
     lon: 18.5598, lat: 42.4555, x: 181.4, y: 198.4, cam: { cx: 181.4, cy: 198.4, w: 250 },
   },
@@ -99,6 +111,7 @@ export const EVENTS: WeddingEvent[] = [
     startISO: "2027-08-07T18:00:00+02:00",
     title: "The wedding", venue: "The Citadela", place: "Budva Old Town", placeCaps: "BUDVA", dress: "Black tie optional", description: "[Description from Nicole and Scott]",
     image: "/images/elegant/drawings/citadela.webp", alt: "Ink drawing of the stone walls and bell tower at the Citadela in Budva",
+    painting: "/images/elegant/venues/citadela.webp", paintingAlt: "Watercolor of the Citadela terrace in Budva, stone walls and lanterns above the sea", tone: "burgundy", stamp: "rect",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Citadela+Budva",
     lon: 18.8378, lat: 42.2777, x: 813.2, y: 745.5, cam: { cx: 813.2, cy: 745.5, w: 250 },
   },
@@ -108,6 +121,7 @@ export const EVENTS: WeddingEvent[] = [
     startISO: "2027-08-08T13:00:00+02:00",
     title: "Farewell", venue: "Aura Beach Club", place: "Tivat", placeCaps: "TIVAT", dress: "Beach casual", description: "[Description from Nicole and Scott]",
     image: "/images/elegant/drawings/tivat.webp", alt: "Ink drawing of palms and a pool by the sea in Tivat",
+    painting: "/images/elegant/venues/tivat.webp", paintingAlt: "Watercolor of the stone frame over the pool at Aura, palms and a sunset over the bay", tone: "adriatic", stamp: "oval",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Aura+Beach+Club+Tivat",
     lon: 18.694, lat: 42.435, x: 486.4, y: 261.5, cam: { cx: 486.4, cy: 261.5, w: 250 },
   },

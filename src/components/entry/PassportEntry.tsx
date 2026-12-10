@@ -7,7 +7,7 @@ import s from "./PassportEntry.module.css";
 /**
  * Passport entry (Ivana's version, "Entry, passport" board on the Elegant B page).
  * Full-screen overlay on "/", once per session. Markup, copy and motion follow
- * reference/EnterB.prototype.html. Fonts come from --font-cottage and --font-cottage-script.
+ * reference/EnterB.prototype.html. Fonts come from --font-serif and --font-script.
  */
 
 const SESSION_KEY = "ns-intro";
