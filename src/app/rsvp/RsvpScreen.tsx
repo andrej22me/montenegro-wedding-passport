@@ -352,7 +352,7 @@ export default function RsvpScreen({
             >
               <span className="relative h-[108px] w-[84px] overflow-hidden rounded-[50%] border border-gold bg-paper p-[3px] shadow-[0_6px_16px_rgba(70,40,30,0.16)]">
                 <span className="relative block h-full w-full overflow-hidden rounded-[50%]">
-                  <Image src={item.painting} alt="" fill sizes="96px" className="object-cover" />
+                  <Image src={item.painting} alt="" fill sizes="96px" className="on-paper object-cover" />
                 </span>
               </span>
               <div className="flex flex-col gap-1">

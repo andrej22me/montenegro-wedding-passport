@@ -70,7 +70,7 @@ export default async function GuidePage() {
               <h2 className={sectionTitle}>Where to stay</h2>
               <article className="passport-page gilt-edge grid overflow-hidden p-3 min-[900px]:grid-cols-[1fr_1fr] min-[900px]:items-center min-[900px]:p-4">
                 <div className="relative aspect-square w-full overflow-hidden">
-                  <Image src={HOTEL.image} alt={HOTEL.alt} fill sizes="(min-width: 900px) 400px, 100vw" className="object-cover" />
+                  <Image src={HOTEL.image} alt={HOTEL.alt} fill sizes="(min-width: 900px) 400px, 100vw" className="on-paper object-cover" />
                 </div>
                 <div className="flex flex-col items-center gap-1 px-4 pt-6 pb-5 text-center min-[900px]:px-6 min-[900px]:py-6">
                   <p className={`m-0 ${label}`}>{HOTEL.kicker}</p>

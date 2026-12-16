@@ -58,7 +58,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 style={{ outline: event.slug === "wedding" ? "1px solid var(--gold)" : undefined, outlineOffset: 6 }}
               >
                 <div className="relative aspect-[4/5] overflow-hidden rounded-t-full">
-                  <Image src={event.painting} alt={event.paintingAlt} fill priority sizes="(min-width: 900px) 400px, 300px" className="object-cover" />
+                  <Image src={event.painting} alt={event.paintingAlt} fill priority sizes="(min-width: 900px) 400px, 300px" className="on-paper object-cover" />
                 </div>
               </div>
               <Stamp
