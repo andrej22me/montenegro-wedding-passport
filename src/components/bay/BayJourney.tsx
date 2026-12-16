@@ -106,6 +106,7 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
       tilt: q<HTMLElement>(".bay-tilt"),
       plane: q<HTMLElement>(".bay-plane"),
       reveal: qa<SVGPathElement>(".bay-reveal"),
+      dotsOn: qa<SVGPathElement>(".bay-dots-on"),
       dots: qa<SVGPathElement>(".bay-dots"),
       pins: qa<HTMLElement>(".bay-pin"),
       labels: qa<HTMLElement>(".bay-label"),
@@ -226,6 +227,12 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
       };
 
       E.reveal.forEach((path, i) => {
+        if (mobile) {
+          // phones: no SVG mask (Safari redraws the whole route for it); each leg appears once it is sailed
+          const shown = c.legU[i] > 0.98 ? "1" : "0";
+          if (E.dotsOn[i].style.opacity !== shown) E.dotsOn[i].style.opacity = shown;
+          return;
+        }
         // the route reveal only needs to move a few map pixels at a time
         const off = Math.round(revealLen[i] * (1 - c.legU[i]) / 4) * 4;
         if (off !== revealOff[i]) {
@@ -271,6 +278,13 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
         const far = Math.max(Math.hypot(at.x, at.y), Math.hypot(VW - at.x, at.y), Math.hypot(at.x, VH - at.y), Math.hypot(VW - at.x, VH - at.y));
         // the bloom mask is solid out to about 58% of its half-size, so this radius just covers the frame
         const R = Math.max(1, lerp(0, (far / 0.56) * 1.05, ease(d)));
+        if (mobile) {
+          // phones: a plain fade and settle; an animated mask is redrawn on every frame in Safari
+          el.style.transformOrigin = `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`;
+          el.style.transform = `scale(${lerp(1.12, 1, ease(d)).toFixed(4)})`;
+          el.style.opacity = smooth(0, 0.7, d).toFixed(3);
+          return;
+        }
         el.style.maskSize = el.style.webkitMaskSize = `${(2 * R).toFixed(0)}px ${(2 * R).toFixed(0)}px`;
         el.style.maskPosition = el.style.webkitMaskPosition = `${(at.x - R).toFixed(1)}px ${(at.y - R).toFixed(1)}px`;
         el.style.transformOrigin = `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`;
@@ -414,7 +428,7 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
             <div className="bay-plane" style={{ width: BAY.w, height: BAY.h }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- one large painted plane moved by a transform */}
               <picture>
-                <source media="(max-width: 899px)" srcSet="/images/elegant/map/bay-1536.webp" />
+                <source media="(max-width: 899px)" srcSet="/images/elegant/map/bay-1536a.webp" />
                 <img className="bay-img" src={BAY.src} alt="" width={BAY.w} height={BAY.h} decoding="async" fetchPriority="high" />
               </picture>
               <svg width="100%" height="100%" viewBox={`0 0 ${BAY.w} ${BAY.h}`} className="bay-route">
@@ -429,11 +443,13 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
                   <path key={`f${i}`} className="bay-dots" d={leg.d} fill="none" stroke="var(--terracotta)" strokeLinecap="round" opacity="0.28" />
                 ))}
                 {LEGS.map((leg, i) => (
-                  <path key={`r${i}`} className="bay-dots" d={leg.d} mask={`url(#bay-m${i})`} fill="none" stroke="var(--terracotta)" strokeLinecap="round" opacity="0.95" />
+                  <path key={`r${i}`} className="bay-dots bay-dots-on" d={leg.d} mask={`url(#bay-m${i})`} fill="none" stroke="var(--terracotta)" strokeLinecap="round" opacity="0.95" />
                 ))}
               </svg>
             </div>
           </div>
+          <div className="bay-fade is-top" />
+          <div className="bay-fade is-bottom" />
         </div>
 
         <div className="bay-over">
@@ -462,7 +478,7 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
         {EVENTS.map((event) => (
           <div key={event.slug} className="bay-scene" aria-hidden="true">
             <picture>
-              <source media="(max-width: 899px)" srcSet={`/images/elegant/venues/${SCENE[event.slug]}-tall.webp`} />
+              <source media="(max-width: 899px)" srcSet={`/images/elegant/venues/${SCENE[event.slug]}-tall-a.webp`} />
               {/* eslint-disable-next-line @next/next/no-img-element -- placed and scaled by the scroll */}
               <img src={`/images/elegant/venues/${SCENE[event.slug]}-wide.webp`} alt="" decoding="async" fetchPriority="low" />
             </picture>

@@ -476,3 +476,33 @@
 .bay.is-mobile .bay-plane { width: 1536px !important; height: 1321.5px !important; }
 .bay.is-mobile .bay-route { will-change: auto; }
 .bay.is-mobile .bay-vp { perspective: none; }
+
+/* Phones (above all iPhone Safari): no full-screen blend or mask, no animated mask, no 3D.
+   The phone painting and venue scenes carry their paper as transparency instead (see *-a.webp). */
+.bay-fade { display: none; }
+.bay.is-mobile .bay-vp {
+  mix-blend-mode: normal;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.bay.is-mobile .bay-tilt { transform-style: flat; }
+.bay.is-mobile .bay-fade {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  background: var(--paper-tint) url("/images/elegant/linen.jpg") repeat;
+  background-size: 256px 256px;
+  background-blend-mode: multiply;
+}
+.bay.is-mobile .bay-fade.is-top { top: 0; height: 9%; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.bay.is-mobile .bay-fade.is-bottom { bottom: 0; height: 12%; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
+.bay.is-mobile .bay-dots-on { mask: none; transition: opacity 0.5s; }
+.bay.is-mobile .bay-scene {
+  mix-blend-mode: normal;
+  -webkit-mask-image: none;
+  mask-image: none;
+  will-change: transform, opacity;
+}
+.bay.is-mobile .bay-pin svg { filter: none; }
