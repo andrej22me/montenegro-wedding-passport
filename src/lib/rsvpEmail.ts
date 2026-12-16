@@ -127,8 +127,9 @@ async function deliver(to: string, subject: string, text: string, html: string) 
   const { Resend } = await import("resend");
   const resend = new Resend(key);
   // a guest hitting Reply reaches the planners (the sending address has no inbox)
-  const replyTo = process.env.RESEND_REPLY_TO || undefined;
-  const result = await resend.emails.send({ from, to, subject, text, html, replyTo });
+  // comma separated, e.g. "silvana@...,ivana@..."
+  const replyTo = (process.env.RESEND_REPLY_TO ?? "").split(",").map((item) => item.trim()).filter(Boolean);
+  const result = await resend.emails.send({ from, to, subject, text, html, replyTo: replyTo.length ? replyTo : undefined });
   if (result.error) throw new Error(result.error.message);
 }
 
