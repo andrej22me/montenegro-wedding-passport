@@ -64,3 +64,6 @@
   .std-boat { left: 30%; }
   .std-gull { display: none; }
 }
+
+/* Ampersand inside script names (see components/Amp.tsx) */
+.amp { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 0.86em; padding: 0 0.04em; }

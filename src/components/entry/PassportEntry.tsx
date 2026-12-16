@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import s from "./PassportEntry.module.css";
+import { Amp } from "@/components/Amp";
+import { BOX, CARTOUCHE, Cartouche, Divider, Frame, GoldDefs, Guilloche, Rule } from "./Heirloom";
 
 /**
  * Passport entry (Ivana's version, "Entry, passport" board on the Elegant B page).
@@ -11,6 +13,11 @@ import s from "./PassportEntry.module.css";
  */
 
 const SESSION_KEY = "ns-intro";
+
+/** The couple's illustrated portrait for the data page (4:5, figures centred). Null shows an engraved cameo. */
+const PORTRAIT: string | null = "/images/elegant/entry/portrait.webp";
+
+const VIEW = `0 0 ${BOX.W} ${BOX.H}`;
 
 type Props = {
   hosts?: string; // "Nicole & Scott"
@@ -79,22 +86,43 @@ export function PassportEntry({
 
       <div className={s.stage}>
         <div className={`${s.book} ${o}`}>
-          {/* right page: entry visa */}
+          {/* right page: the data page, guilloche ground and a gold frame */}
           <div className={s.page}>
-            <div className={s.hatch} aria-hidden="true" />
+            <svg className={s.art} viewBox={VIEW} aria-hidden="true">
+              <GoldDefs id="pg" />
+              <g opacity="0.3">
+                <Guilloche paint="url(#pg-ink)" />
+              </g>
+              <Frame inset={8} paint="url(#pg-ink)" sw={0.8} />
+            </svg>
             <div className={s.visa}>
               <div className={s.visaHead}>
                 <span className={s.visaTitle}>ENTRY VISA</span>
                 <span className={s.visaNo}>Nº 050827</span>
               </div>
-              <div className={s.fields}>
-                <div className={s.field}>
-                  <span className={s.label}>HOSTS</span>
-                  <span className={s.hosts}>{hosts}</span>
+              <div className={s.idRow}>
+                <div className={s.portraitWrap}>
+                  <svg className={s.portraitFrame} viewBox={`${-CARTOUCHE.w / 2} ${-CARTOUCHE.h / 2} ${CARTOUCHE.w} ${CARTOUCHE.h}`} aria-hidden="true">
+                    <GoldDefs id="pf" />
+                    <Cartouche cx={0} cy={0} k={1} paint="url(#pf-ink)" />
+                  </svg>
+                <div className={s.portrait}>
+                  {PORTRAIT ? (
+                    <Image src={PORTRAIT} alt={`Illustrated portrait of ${hosts}`} fill sizes="(min-width: 1024px) 280px, 200px" className={s.portraitImg} />
+                  ) : (
+                    <span className={s.cameo} aria-hidden="true" />
+                  )}
                 </div>
-                <div className={s.field}>
-                  <span className={s.label}>DESTINATION</span>
-                  <span className={s.value}>{destination}</span>
+                </div>
+                <div className={s.fields}>
+                  <div className={s.field}>
+                    <span className={s.label}>HOSTS</span>
+                    <span className={s.hosts}><Amp text={hosts} /></span>
+                  </div>
+                  <div className={s.field}>
+                    <span className={s.label}>DESTINATION</span>
+                    <span className={s.value}>{destination}</span>
+                  </div>
                 </div>
               </div>
               <div className={s.dates}>
@@ -115,19 +143,44 @@ export function PassportEntry({
             </div>
           </div>
 
-          {/* cover: front artwork, back is the invitation */}
+          {/* cover: tooled leather front, the invitation on its inside */}
           <div className={s.cover}>
             <div className={`${s.face} ${s.front}`}>
-              <Image src="/images/elegant/entry/passport-cover.png" alt="" fill sizes="(min-width: 1024px) 440px, 300px" priority className={s.coverImg} />
+              <svg className={s.art} viewBox={VIEW} role="img" aria-label={`Wedding passport, ${hosts}, Montenegro, August 2027`}>
+                <GoldDefs id="cv" />
+                <g filter="url(#cv-tool)" fill="url(#cv-foil)">
+                  <Frame inset={11} paint="url(#cv-foil)" />
+                  <text x="124" y="48" textAnchor="middle" className={s.svgScript} fontSize="17">The Wedding</text>
+                  <text x="124" y="72" textAnchor="middle" className={s.svgCaps} fontSize="19" letterSpacing="4">PASSPORT</text>
+                  <Rule cx={124} y={84} w={56} paint="url(#cv-foil)" />
+                  <Cartouche cx={124} cy={153} k={0.47} paint="url(#cv-foil)" rings={false} />
+                  <text x="124" y="234" textAnchor="middle" className={s.svgScript} fontSize="23">
+                    {hosts.split("&").map((p, i) => (
+                      <tspan key={i}>
+                        {i > 0 && <tspan className="amp">&amp;</tspan>}
+                        {p}
+                      </tspan>
+                    ))}
+                  </text>
+                  <Rule cx={124} y={248} w={44} paint="url(#cv-foil)" />
+                  <text x="124" y="266" textAnchor="middle" className={s.svgCaps} fontSize="8" letterSpacing="2.6">MONTENEGRO · MMXXVII</text>
+                </g>
+              </svg>
+              <span className={`${s.mono} ${s.monoCover}`} aria-hidden="true" />
               <div className={s.spine} aria-hidden="true" />
             </div>
             <div className={`${s.face} ${s.back}`}>
+              <svg className={s.art} viewBox={VIEW} aria-hidden="true">
+                <GoldDefs id="bk" />
+                <Frame inset={10} paint="url(#bk-ink)" sw={0.8} />
+              </svg>
               <div className={s.backInner}>
-                <Image src="/images/elegant/entry/ns-logo.png" alt="Nicole and Scott" width={52} height={70} className={s.logo} />
+                <Divider className={s.divider} />
                 <p className={s.invite}>
                   Together with their families, <br />
                   Nicole and Scott request the pleasure of your company on the Adriatic coast.
                 </p>
+                <Divider className={s.divider} />
               </div>
             </div>
             {!open && (

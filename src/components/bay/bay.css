@@ -211,6 +211,11 @@
   inset: 8px;
   border: 1px solid rgba(182, 154, 96, 0.55);
   pointer-events: none;
+  background:
+    url(/images/elegant/ornaments/corner-tl.svg) top left / 16px no-repeat,
+    url(/images/elegant/ornaments/corner-tr.svg) top right / 16px no-repeat,
+    url(/images/elegant/ornaments/corner-bl.svg) bottom left / 16px no-repeat,
+    url(/images/elegant/ornaments/corner-br.svg) bottom right / 16px no-repeat;
 }
 .bay-card.is-grand::after {
   content: "";

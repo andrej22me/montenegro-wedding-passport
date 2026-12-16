@@ -16,7 +16,7 @@ export const DAYS_NAV = EVENTS.map((event) => ({
 export const NAV = [
   { label: "The weekend", href: "/weekend" },
   { label: "Travel & stay", href: "/guide#travel" },
-  { label: "Attire", href: "/guide#wear" },
+  { label: "Attire", href: "/attire" },
   { label: "Questions", href: "/guide#questions" },
 ] as const;
 
@@ -59,9 +59,9 @@ export default function Header({
   return (
     <header
       className={[
-        "linen top-0 z-30 h-[104px] border-b text-burgundy min-[1024px]:h-32",
+        "linen gilt-under top-0 z-30 h-[104px] text-burgundy transition-[box-shadow] duration-300 min-[1024px]:h-32",
         overMap ? "absolute inset-x-0" : "sticky",
-        overMap || scrolled || open ? "border-[var(--rule)]" : "border-transparent",
+        overMap || scrolled || open ? "shadow-[0_8px_18px_-12px_rgba(49,24,28,0.35)]" : "",
       ].join(" ")}
     >
       <div className="grid h-full grid-cols-[1fr_auto_1fr] items-center px-3 min-[1024px]:px-12">
@@ -86,8 +86,8 @@ export default function Header({
           data-home-link=""
           className="text-burgundy no-underline min-[1024px]:col-start-1 min-[1024px]:justify-self-start"
         >
-          <Logo width={62} className="min-[1024px]:hidden" />
-          <Logo width={78} className="max-[1023px]:hidden" />
+          <Logo width={68} className="min-[1024px]:hidden" />
+          <Logo width={84} className="max-[1023px]:hidden" />
         </Link>
         <nav aria-label="Pages" className="hidden gap-11 min-[1024px]:flex">
           {NAV.map((item) =>
@@ -102,7 +102,7 @@ export default function Header({
                 </Link>
                 {/* Opens on hover and on keyboard focus; the link itself still goes to the map. */}
                 <div className="invisible absolute top-full left-1/2 z-40 -translate-x-1/2 pt-5 opacity-0 transition-opacity duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                  <ul className="linen m-0 flex w-[340px] list-none flex-col border border-gold/60 p-2 shadow-card">
+                  <ul className="passport-page m-0 flex w-[340px] list-none flex-col p-4 shadow-card">
                     {DAYS_NAV.map((day) => (
                       <li key={day.href}>
                         <Link
@@ -148,7 +148,7 @@ export default function Header({
         id={menuId}
         aria-label="Menu"
         hidden={overMap || !open}
-        className="linen absolute inset-x-0 top-full border-b border-[var(--rule)] px-[30px] pt-2 pb-6 min-[1024px]:hidden"
+        className="linen gilt-under absolute inset-x-0 top-[calc(100%+4px)] px-[30px] pt-2 pb-6 min-[1024px]:hidden"
       >
         {NAV.map((item, index) => (
           <div key={item.href} className={index > 0 ? "border-t border-[var(--hairline)]" : ""}>

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { COUPLE, SAVE_THE_DATE } from "@/data/weddingData";
+import { Amp } from "@/components/Amp";
 
 /**
  * The save-the-date painting with the boat and gulls. Sizes are fractions of the card width
@@ -35,7 +36,7 @@ export default function SaveTheDateCard({
         <>
           <h1 className="std-names m-0 font-script text-script-red">
             <span className="write-in" style={{ animationDelay: "0.5s" }}>
-              {COUPLE.names}
+              <Amp text={COUPLE.names} />
             </span>
           </h1>
           <p className="std-date m-0 font-script text-script-red">

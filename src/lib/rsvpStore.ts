@@ -16,6 +16,7 @@ const LIMITS = {
   date: 20,
   time: 8,
   flight: 20,
+  hotel: 120,
 } as const;
 
 export type ResponseRow = {
@@ -49,6 +50,9 @@ export type FlightGroup = {
   departure_time: string;
   departure_flight: string;
   pickup: "yes" | "no";
+  hotel: string;
+  check_in: string;
+  check_out: string;
   updated_at: string;
 };
 
@@ -77,6 +81,9 @@ export type FlightsInput = {
     departure_date: string;
     departure_time: string;
     departure_flight: string;
+    hotel: string;
+    check_in: string;
+    check_out: string;
   }>;
 };
 
@@ -200,36 +207,157 @@ export function parseFlights(body: Record<string, unknown>, guests: string[]): F
       departure_date: date(group.departure_date),
       departure_time: clip(group.departure_time, LIMITS.time),
       departure_flight: clip(group.departure_flight, LIMITS.flight),
+      hotel: clip(group.hotel, LIMITS.hotel),
+      check_in: clip(group.check_in, LIMITS.date),
+      check_out: clip(group.check_out, LIMITS.date),
     };
   }).filter((group) => group.guests.length);
   if (!groups.length) return null;
   return { pickup: body.pickup === "yes" ? "yes" : "no", groups };
 }
 
-function useSheet() {
-  return Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_PRIVATE_KEY && process.env.RSVP_SHEET_ID);
+/* ---------------------------------------------------------------- storage
+ * Production: the Google Sheet, through the Apps Script web app in scripts/apps-script/Code.gs
+ * (RSVP_SCRIPT_URL + RSVP_SCRIPT_SECRET). The script writes one party at a time under a lock.
+ * Local development without those vars: data/rsvp-mock.json.
+ */
+
+function useScript() {
+  return Boolean(process.env.RSVP_SCRIPT_URL && process.env.RSVP_SCRIPT_SECRET);
 }
 
-async function sheets() {
-  const { google } = await import("googleapis");
-  const auth = new google.auth.JWT({
-    email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-    key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+type SheetRow = Record<string, string>;
+
+async function callScript<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
+  const res = await fetch(process.env.RSVP_SCRIPT_URL as string, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ secret: process.env.RSVP_SCRIPT_SECRET, action, ...payload }),
+    cache: "no-store",
+    redirect: "follow",
   });
-  return google.sheets({ version: "v4", auth });
+  const text = await res.text();
+  let data: { ok?: boolean; result?: T; error?: string };
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`[sheet] ${action}: HTTP ${res.status}, not JSON`);
+  }
+  if (!data.ok) throw new Error(`[sheet] ${action}: ${data.error ?? "failed"}`);
+  return data.result as T;
 }
 
-function splitList(value: string) {
-  return value.split("|").map((item) => item.trim()).filter(Boolean);
+/** Guests tab column for each event. */
+const EVENT_COLUMN: Record<string, string> = Object.fromEntries(
+  EVENTS.map((event) => [event.slug, event.slug === "wedding" ? "Wedding" : event.title]),
+);
+
+const yes = (value: boolean) => (value ? "Yes" : "No");
+const isYes = (value: string | undefined) => String(value ?? "").trim().toLowerCase() === "yes";
+const listOf = (value: string | undefined) => String(value ?? "").split(",").map((item) => item.trim()).filter(Boolean);
+
+function replyToSheet(row: ResponseRow): SheetRow {
+  return {
+    "Token": row.token,
+    "Lead guest": row.lead_name,
+    "Email": row.email,
+    "WhatsApp": row.whatsapp,
+    "Attending": yes(row.attending === "yes"),
+    "Party size": String(row.attending === "yes" ? row.guests.length : 0),
+    "Guests": row.guests.join(", "),
+    "Note": row.note,
+    "Travel": row.flights_status === "added" ? "Added" : "",
+    "Travel updated": row.flights_updated_at,
+    "Last reminder": row.last_reminder_at,
+    "First replied": row.created_at,
+    "Last updated": row.updated_at,
+  };
+}
+
+function guestsToSheet(row: ResponseRow): SheetRow[] {
+  return row.guests.map((name) => ({
+    "Token": row.token,
+    "Lead guest": row.lead_name,
+    "Guest": name,
+    ...Object.fromEntries(SLUGS.map((slug) => [EVENT_COLUMN[slug], yes(row.attending === "yes" && (row.events[slug] ?? []).includes(name))])),
+    "Meal": row.meal[name] ?? "",
+    "Dietary": row.dietary[name] ?? "",
+  }));
+}
+
+function sheetToReplies(replies: SheetRow[], guests: SheetRow[]): ResponseRow[] {
+  return replies.filter((reply) => reply["Token"]).map((reply) => {
+    const party = guests.filter((guest) => guest["Token"] === reply["Token"] && guest["Guest"]);
+    const names = party.map((guest) => guest["Guest"]);
+    return {
+      token: reply["Token"],
+      created_at: reply["First replied"] ?? "",
+      updated_at: reply["Last updated"] ?? "",
+      lead_name: reply["Lead guest"] ?? "",
+      email: reply["Email"] ?? "",
+      whatsapp: reply["WhatsApp"] ?? "",
+      attending: isYes(reply["Attending"]) ? "yes" : "no",
+      guests: names.length ? names : [reply["Lead guest"] ?? ""].filter(Boolean),
+      events: Object.fromEntries(SLUGS.map((slug) => [slug, party.filter((guest) => isYes(guest[EVENT_COLUMN[slug]])).map((guest) => guest["Guest"])])),
+      meal: Object.fromEntries(party.filter((guest) => guest["Meal"]).map((guest) => [guest["Guest"], guest["Meal"]])),
+      dietary: Object.fromEntries(party.filter((guest) => guest["Dietary"]).map((guest) => [guest["Guest"], guest["Dietary"]])),
+      note: reply["Note"] ?? "",
+      flights_status: String(reply["Travel"] ?? "").trim().toLowerCase() === "added" ? "added" : "none",
+      flights_updated_at: reply["Travel updated"] ?? "",
+      last_reminder_at: reply["Last reminder"] ?? "",
+    };
+  });
+}
+
+function travelToSheet(row: FlightGroup, lead: string): SheetRow {
+  return {
+    "Token": row.token,
+    "Lead guest": lead,
+    "Group": String(row.group),
+    "Guests": row.guests.join(", "),
+    "Arrival airport": row.arrival_airport,
+    "Arrival date": row.arrival_date,
+    "Arrival time": row.arrival_time,
+    "Arrival flight": row.arrival_flight,
+    "Departure airport": row.departure_airport,
+    "Departure date": row.departure_date,
+    "Departure time": row.departure_time,
+    "Departure flight": row.departure_flight,
+    "Airport pickup": yes(row.pickup === "yes"),
+    "Hotel": row.hotel,
+    "Check-in": row.check_in,
+    "Check-out": row.check_out,
+    "Updated": row.updated_at,
+  };
+}
+
+function sheetToTravel(rows: SheetRow[]): FlightGroup[] {
+  return rows.filter((row) => row["Token"]).map((row) => ({
+    token: row["Token"],
+    group: Number(row["Group"]) || 1,
+    guests: listOf(row["Guests"]),
+    arrival_airport: row["Arrival airport"] ?? "",
+    arrival_date: row["Arrival date"] ?? "",
+    arrival_time: row["Arrival time"] ?? "",
+    arrival_flight: row["Arrival flight"] ?? "",
+    departure_airport: row["Departure airport"] ?? "",
+    departure_date: row["Departure date"] ?? "",
+    departure_time: row["Departure time"] ?? "",
+    departure_flight: row["Departure flight"] ?? "",
+    pickup: isYes(row["Airport pickup"]) ? "yes" : "no",
+    hotel: row["Hotel"] ?? "",
+    check_in: row["Check-in"] ?? "",
+    check_out: row["Check-out"] ?? "",
+    updated_at: row["Updated"] ?? "",
+  }));
 }
 
 async function readMock(): Promise<Store> {
   try {
-    const raw = JSON.parse(await fs.readFile(FILE, "utf8")) as { responses?: Partial<ResponseRow>[]; flights?: FlightGroup[] };
+    const raw = JSON.parse(await fs.readFile(FILE, "utf8")) as { responses?: Partial<ResponseRow>[]; flights?: Partial<FlightGroup>[] };
     return {
       responses: (raw.responses ?? []).map(normaliseResponse),
-      flights: raw.flights ?? [],
+      flights: (raw.flights ?? []).map((row) => ({ hotel: "", check_in: "", check_out: "", ...row }) as FlightGroup),
     };
   } catch {
     return { responses: [], flights: [] };
@@ -263,140 +391,19 @@ async function writeMock(data: Store) {
   await fs.writeFile(FILE, `${JSON.stringify(data, null, 2)}\n`);
 }
 
-const RESPONSE_HEADER = ["token", "created_at", "updated_at", "lead_name", "email", "whatsapp", "attending", "guests", ...SLUGS, "meal", "dietary", "note", "flights_status", "flights_updated_at", "last_reminder_at"];
-const FLIGHT_HEADER = [
-  "token", "group", "guests",
-  "arrival_airport", "arrival_date", "arrival_time", "arrival_flight",
-  "departure_airport", "departure_date", "departure_time", "departure_flight",
-  "pickup", "updated_at",
-];
-
-function responseValues(rows: ResponseRow[]) {
-  return [
-    RESPONSE_HEADER,
-    ...rows.map((row) => [
-      row.token,
-      row.created_at,
-      row.updated_at,
-      row.lead_name,
-      row.email,
-      row.whatsapp,
-      row.attending,
-      row.guests.join("|"),
-      ...SLUGS.map((slug) => (row.events[slug] ?? []).join("|")),
-      formatDietary(row.meal),
-      formatDietary(row.dietary),
-      row.note,
-      row.flights_status,
-      row.flights_updated_at,
-      row.last_reminder_at,
-    ]),
-  ];
-}
-
-function flightValues(rows: FlightGroup[]) {
-  return [FLIGHT_HEADER, ...rows.map((row) => [
-    row.token, String(row.group), row.guests.join("|"),
-    row.arrival_airport, row.arrival_date, row.arrival_time, row.arrival_flight,
-    row.departure_airport, row.departure_date, row.departure_time, row.departure_flight,
-    row.pickup, row.updated_at,
-  ])];
-}
-
-function rowsToResponses(values: string[][]): ResponseRow[] {
-  const header = values[0] ?? [];
-  const index = (name: string) => header.indexOf(name);
-  return values.slice(1).filter((row) => row.some(Boolean)).map((row) => ({
-    token: row[index("token")] ?? "",
-    created_at: row[index("created_at")] ?? "",
-    updated_at: row[index("updated_at")] ?? "",
-    lead_name: row[index("lead_name")] ?? "",
-    email: row[index("email")] ?? "",
-    whatsapp: row[index("whatsapp")] ?? "",
-    attending: row[index("attending")] === "no" ? "no" : "yes",
-    guests: splitList(row[index("guests")] ?? ""),
-    events: Object.fromEntries(SLUGS.map((slug) => [slug, splitList(index(slug) >= 0 ? row[index(slug)] ?? "" : "")])),
-    meal: parseDietary(index("meal") >= 0 ? row[index("meal")] ?? "" : ""),
-    dietary: parseDietary(index("dietary") >= 0 ? row[index("dietary")] ?? "" : ""),
-    note: row[index("note")] ?? "",
-    flights_status: row[index("flights_status")] === "added" ? "added" : "none",
-    flights_updated_at: row[index("flights_updated_at")] ?? "",
-    last_reminder_at: row[index("last_reminder_at")] ?? "",
-  }));
-}
-
-function rowsToFlights(values: string[][]): FlightGroup[] {
-  const header = values[0] ?? [];
-  const index = (name: string) => header.indexOf(name);
-  const cell = (row: string[], name: string) => (index(name) >= 0 ? row[index(name)] ?? "" : "");
-  return values.slice(1).filter((row) => row.some(Boolean)).map((row) => ({
-    token: cell(row, "token"),
-    group: Number(cell(row, "group")) || 1,
-    guests: splitList(cell(row, "guests")),
-    arrival_airport: cell(row, "arrival_airport"),
-    arrival_date: cell(row, "arrival_date"),
-    arrival_time: cell(row, "arrival_time"),
-    arrival_flight: cell(row, "arrival_flight"),
-    departure_airport: cell(row, "departure_airport"),
-    departure_date: cell(row, "departure_date"),
-    departure_time: cell(row, "departure_time"),
-    departure_flight: cell(row, "departure_flight"),
-    pickup: cell(row, "pickup") === "yes" ? "yes" : "no",
-    updated_at: cell(row, "updated_at"),
-  }));
-}
-
-async function readSheet(range: string) {
-  const api = await sheets();
-  const res = await api.spreadsheets.values.get({ spreadsheetId: process.env.RSVP_SHEET_ID, range });
-  return (res.data.values as string[][]) ?? [];
-}
-
-async function writeSheet(range: string, values: string[][]) {
-  const api = await sheets();
-  await api.spreadsheets.values.clear({ spreadsheetId: process.env.RSVP_SHEET_ID, range: range.split("!")[0] });
-  await api.spreadsheets.values.update({
-    spreadsheetId: process.env.RSVP_SHEET_ID,
-    range,
-    valueInputOption: "RAW",
-    requestBody: { values },
-  });
-}
-
 async function readStore(): Promise<Store> {
-  if (!useSheet()) return readMock();
-  const [responses, flights] = await Promise.all([readSheet("Responses!A:Z"), readSheet("Flights!A:Z")]);
-  return {
-    responses: responses.length ? rowsToResponses(responses) : [],
-    flights: flights.length ? rowsToFlights(flights) : [],
-  };
+  if (!useScript()) return readMock();
+  const data = await callScript<{ Replies: SheetRow[]; Guests: SheetRow[]; Travel: SheetRow[] }>("read");
+  return { responses: sheetToReplies(data.Replies ?? [], data.Guests ?? []), flights: sheetToTravel(data.Travel ?? []) };
 }
 
-async function writeResponses(responses: ResponseRow[], flights: FlightGroup[]) {
-  if (!useSheet()) {
-    await writeMock({ responses, flights });
-    return;
-  }
-  await writeSheet("Responses!A1", responseValues(responses));
-}
-
-async function writeFlights(responses: ResponseRow[], flights: FlightGroup[]) {
-  if (!useSheet()) {
-    await writeMock({ responses, flights });
-    return;
-  }
-  await writeSheet("Flights!A1", flightValues(flights));
-}
+/* ---------------------------------------------------------------- operations */
 
 export async function upsertResponse(input: RsvpInput) {
-  const data = await readStore();
   const now = new Date().toISOString();
-  const byToken = input.token ? data.responses.find((row) => row.token === input.token) : undefined;
-  const existing = byToken ?? data.responses.find((row) => emailOf(row.email) === input.email);
-  const token = existing?.token || (input.attending === "yes" ? newToken() : "");
-  const row: ResponseRow = {
-    token,
-    created_at: existing?.created_at || now,
+  const draft: ResponseRow = {
+    token: input.token || newToken(),
+    created_at: now,
     updated_at: now,
     lead_name: input.lead_name,
     email: input.email,
@@ -407,14 +414,37 @@ export async function upsertResponse(input: RsvpInput) {
     meal: input.meal,
     dietary: input.dietary,
     note: input.note,
+    flights_status: "none",
+    flights_updated_at: "",
+    last_reminder_at: "",
+  };
+
+  if (useScript()) {
+    // The script matches the party by token, then email, and keeps its token, first-reply time and travel status.
+    const saved = await callScript<SheetRow>("saveReply", { reply: replyToSheet(draft), guests: guestsToSheet(draft) });
+    return {
+      ...draft,
+      token: saved["Token"] || draft.token,
+      created_at: saved["First replied"] || draft.created_at,
+      flights_status: String(saved["Travel"] ?? "").toLowerCase() === "added" ? "added" : "none",
+      flights_updated_at: saved["Travel updated"] ?? "",
+      last_reminder_at: saved["Last reminder"] ?? "",
+    } satisfies ResponseRow;
+  }
+
+  const data = await readMock();
+  const byToken = input.token ? data.responses.find((row) => row.token === input.token) : undefined;
+  const existing = byToken ?? data.responses.find((row) => emailOf(row.email) === input.email);
+  const row: ResponseRow = {
+    ...draft,
+    token: existing?.token || draft.token,
+    created_at: existing?.created_at || now,
     flights_status: existing?.flights_status ?? "none",
     flights_updated_at: existing?.flights_updated_at ?? "",
     last_reminder_at: existing?.last_reminder_at ?? "",
   };
-  const responses = existing
-    ? data.responses.map((item) => (item === existing ? row : item))
-    : [...data.responses, row];
-  await writeResponses(responses, data.flights);
+  const responses = existing ? data.responses.map((item) => (item === existing ? row : item)) : [...data.responses, row];
+  await writeMock({ responses, flights: data.flights });
   return row;
 }
 
@@ -425,18 +455,16 @@ export async function getResponse(token: string) {
 }
 
 export async function getFlights(token: string) {
-  const response = await getResponse(token);
-  if (!response) return null;
+  if (!/^[A-Za-z0-9_-]{16,}$/.test(token)) return null;
   const data = await readStore();
+  const response = data.responses.find((row) => row.token === token);
+  if (!response || response.attending !== "yes") return null;
   const groups = data.flights.filter((row) => row.token === token).sort((a, b) => a.group - b.group);
   return { response, groups, closed: editsClosed() };
 }
 
 export async function saveFlights(token: string, input: FlightsInput) {
   if (editsClosed()) return "closed" as const;
-  const data = await readStore();
-  const response = data.responses.find((row) => row.token === token);
-  if (!response) return "missing" as const;
   const now = new Date().toISOString();
   const next: FlightGroup[] = input.groups.map((group, index) => ({
     token,
@@ -451,11 +479,24 @@ export async function saveFlights(token: string, input: FlightsInput) {
     departure_time: group.departure_time,
     departure_flight: group.departure_flight,
     pickup: input.pickup,
+    hotel: group.hotel,
+    check_in: group.check_in,
+    check_out: group.check_out,
     updated_at: now,
   }));
+
+  if (useScript()) {
+    const response = await getResponse(token);
+    if (!response) return "missing" as const;
+    const result = await callScript<string>("saveTravel", { token, rows: next.map((row) => travelToSheet(row, response.lead_name)), at: now });
+    return result === "saved" ? ("saved" as const) : ("missing" as const);
+  }
+
+  const data = await readMock();
+  if (!data.responses.some((row) => row.token === token)) return "missing" as const;
   const flights = [...data.flights.filter((row) => row.token !== token), ...next];
-  const responses = data.responses.map((row) => row.token === token ? { ...row, flights_status: "added" as const, flights_updated_at: now } : row);
-  await writeFlights(responses, flights);
+  const responses = data.responses.map((row) => (row.token === token ? { ...row, flights_status: "added" as const, flights_updated_at: now } : row));
+  await writeMock({ responses, flights });
   return "saved" as const;
 }
 
@@ -466,8 +507,12 @@ export async function listAccepted(options: { missingFlightsOnly?: boolean } = {
 
 export async function markReminded(tokens: string[], at: string) {
   if (!tokens.length) return;
-  const data = await readStore();
+  if (useScript()) {
+    await callScript("markReminded", { tokens, at });
+    return;
+  }
+  const data = await readMock();
   const chosen = new Set(tokens);
-  const responses = data.responses.map((row) => chosen.has(row.token) ? { ...row, last_reminder_at: at } : row);
-  await writeResponses(responses, data.flights);
+  const responses = data.responses.map((row) => (chosen.has(row.token) ? { ...row, last_reminder_at: at } : row));
+  await writeMock({ responses, flights: data.flights });
 }

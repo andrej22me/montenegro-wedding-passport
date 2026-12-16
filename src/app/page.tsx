@@ -11,7 +11,7 @@ import { COUPLE, ENTRY_VISA } from "@/data/weddingData";
 
 const GUIDE_LINKS = [
   { label: "Travel & stay", href: "/guide#travel" },
-  { label: "Attire", href: "/guide#wear" },
+  { label: "Attire", href: "/attire" },
   { label: "Questions", href: "/guide#questions" },
 ];
 
@@ -40,7 +40,7 @@ export default function HomePage() {
             <p className="m-0 mb-1.5 text-sm tracking-[0.32em] text-olive uppercase">The wedding of</p>
             <h1 aria-label={COUPLE.names} className="m-0 font-script text-[clamp(72px,7.2vw,104px)] leading-[1.05] font-normal">
               <span className="write-in" style={{ animationDelay: "0.4s" }} aria-hidden="true">
-                {first} <span className="text-terracotta">&amp;</span> {second}
+                {first} <span className="amp text-terracotta">&amp;</span> {second}
               </span>
             </h1>
             <p className="m-0 mt-2 text-[30px]">
@@ -66,7 +66,7 @@ export default function HomePage() {
         </section>
 
         <section aria-labelledby="weekend-title" className="mt-12 min-[1024px]:mt-16">
-          <h2 id="weekend-title" className="m-0 text-center text-[26px] font-medium tracking-[0.22em] text-olive uppercase min-[900px]:text-[32px]">
+          <h2 id="weekend-title" className="orn-under m-0 text-center text-[26px] font-medium tracking-[0.22em] text-olive uppercase min-[900px]:text-[32px]">
             The weekend
           </h2>
           <BayJourney />
@@ -84,18 +84,18 @@ export default function HomePage() {
           <div className="flex flex-col items-center text-center min-[900px]:items-start min-[900px]:text-left">
             <p className="m-0 text-[13px] tracking-[0.32em] text-olive uppercase">From the journal</p>
             <h2 id="couple-title" className="m-0 mt-2 font-script text-[64px] leading-[1.05] font-normal text-oxblood min-[900px]:text-[84px]">
-              {first} <span className="text-terracotta">&amp;</span> {second}
+              {first} <span className="amp text-terracotta">&amp;</span> {second}
             </h2>
             <p className="m-0 mt-4 max-w-[480px] text-[22px] leading-[1.5] italic">{COUPLE.story}</p>
-            <div className="mt-10 flex w-full flex-col items-center border-t border-gold/50 pt-8 min-[900px]:items-start">
+            <div className="orn-over orn-start mt-10 flex w-full flex-col items-center min-[900px]:items-start">
               <p className="m-0 mb-5 font-script text-[30px] text-terracotta">Until we say yes</p>
               <Countdown to={COUPLE.weddingISO} className="min-[900px]:-ml-6" />
             </div>
           </div>
         </section>
 
-        <section className="relative mt-24 bg-olive-dark text-cream min-[900px]:mt-28">
-          <div className="linen grain" aria-hidden="true" />
+        {/* RSVP band in the passport's tooled leather */}
+        <section className="leather tooled mt-24 text-cream min-[900px]:mt-28">
           <div
             className="absolute top-[-42px] left-1/2 min-[900px]:top-[-48px]"
             style={{ transform: "translateX(-50%) rotate(-8deg)", filter: "drop-shadow(0 6px 8px rgba(30,20,10,.35))" }}
@@ -105,7 +105,7 @@ export default function HomePage() {
           </div>
           <div className={`${shell} relative flex flex-col items-center gap-1 px-8 pt-16 pb-[60px] text-center min-[900px]:flex-row min-[900px]:justify-between min-[900px]:pt-[72px] min-[900px]:pb-16 min-[900px]:text-left`}>
             <div className="flex flex-col gap-1 min-[900px]:gap-0.5">
-              <h2 className="m-0 text-[30px] font-medium tracking-[0.2em] uppercase min-[900px]:text-4xl min-[900px]:tracking-[0.22em]">Kindly RSVP</h2>
+              <h2 className="foil-text m-0 text-[30px] font-medium tracking-[0.2em] uppercase min-[900px]:text-4xl min-[900px]:tracking-[0.22em]">Kindly RSVP</h2>
               <p className="m-0 mb-6 font-script text-4xl text-sand min-[900px]:mb-0 min-[900px]:text-[42px]">{COUPLE.replyByScript}</p>
             </div>
             <Link

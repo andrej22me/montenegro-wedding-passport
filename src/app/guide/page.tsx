@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ATTIRE_BOARDS, LOOK_SIZE } from "@/data/attire";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { AIRPORTS, ATTIRE, GUIDE_FOOTER_LINE, PALETTE, STAY, STAY_NOTE, TRANSFERS } from "@/data/weddingData";
+import { AIRPORTS, ATTIRE, GUIDE_FOOTER_LINE, STAY, STAY_NOTE, TRANSFERS } from "@/data/weddingData";
 import GuideNav from "./GuideNav";
 import Questions from "./Questions";
 
 export const metadata: Metadata = { title: "Getting there" };
 
-const sectionTitle = "m-0 text-[26px] leading-tight font-medium tracking-[0.2em] text-olive uppercase min-[900px]:text-[30px] min-[900px]:tracking-[0.22em]";
+const sectionTitle = "orn-under orn-start m-0 text-[26px] leading-tight font-medium tracking-[0.2em] text-olive uppercase min-[900px]:text-[30px] min-[900px]:tracking-[0.22em]";
 const section = "flex scroll-mt-32 flex-col gap-5 min-[1024px]:scroll-mt-40 min-[900px]:gap-6";
 const label = "text-xs tracking-[0.2em] text-sea uppercase";
 
@@ -55,7 +58,7 @@ export default function GuidePage() {
                   </div>
                 ))}
               </div>
-              <p className="paper-card m-0 px-5 py-4 text-center text-[19px] hover:transform-none hover:shadow-card">{TRANSFERS}</p>
+              <p className="paper-card orn-frame m-0 px-5 py-4 text-center text-[19px] hover:transform-none hover:shadow-card">{TRANSFERS}</p>
             </section>
 
             <section id="stay" className={`${section} pt-16 min-[900px]:pt-24`}>
@@ -64,7 +67,7 @@ export default function GuidePage() {
                 {STAY.map((place) => (
                   <div
                     key={place.town}
-                    className="paper-card flex h-[180px] flex-col items-center justify-center gap-2 px-3 text-center hover:transform-none hover:shadow-card min-[900px]:h-[240px]"
+                    className="paper-card orn-frame flex h-[180px] flex-col items-center justify-center gap-2 px-3 text-center hover:transform-none hover:shadow-card min-[900px]:h-[240px]"
                   >
                     <span className="font-script text-[44px] leading-none text-terracotta min-[900px]:text-[56px]">{place.town}</span>
                     <span className={label}>{place.nights}</span>
@@ -76,27 +79,19 @@ export default function GuidePage() {
 
             <section id="wear" className={`${section} pt-16 min-[900px]:pt-24`}>
               <h2 className={sectionTitle}>What to wear</h2>
-              <dl className="m-0 grid grid-cols-3 gap-2 border-y border-t-burgundy border-b-[var(--hairline)] pt-5 pb-4 min-[900px]:gap-6">
-                {ATTIRE.map((item) => (
-                  <div key={item.when} className="flex flex-col items-center gap-1 text-center">
-                    <span className="mb-2 flex h-[150px] items-center text-[40px] font-medium tracking-[0.14em] text-terracotta min-[900px]:h-[220px] min-[900px]:text-[72px]">
-                      TBD
+              <Link href="/attire" className="passport-page grid grid-cols-3 items-end gap-2 px-6 pt-8 pb-6 no-underline hover:text-burgundy min-[900px]:gap-6 min-[900px]:px-10">
+                {ATTIRE_BOARDS.map((board, i) => (
+                  <span key={board.slug} className="flex flex-col items-center gap-1 text-center">
+                    <span className="mb-2 flex">
+                      <Image src={board.her.image} alt="" width={LOOK_SIZE.w} height={LOOK_SIZE.h} sizes="100px" className="on-paper h-auto w-1/2" />
+                      <Image src={board.him.image} alt="" width={LOOK_SIZE.w} height={LOOK_SIZE.h} sizes="100px" className="on-paper -ml-2 h-auto w-1/2" />
                     </span>
-                    <dt className="text-[11px] leading-snug font-medium tracking-[0.16em] text-olive uppercase min-[900px]:text-sm min-[900px]:tracking-[0.18em]">
-                      {item.when}
-                    </dt>
-                    <dd className="m-0 text-base leading-snug min-[900px]:text-[19px]">{item.what}</dd>
-                  </div>
+                    <span className="text-[11px] leading-snug font-medium tracking-[0.16em] text-olive uppercase min-[900px]:text-sm min-[900px]:tracking-[0.18em]">{ATTIRE[i].when}</span>
+                    <span className="text-base leading-snug min-[900px]:text-[19px]">{ATTIRE[i].what}</span>
+                  </span>
                 ))}
-              </dl>
-              <ul aria-label="Palette" className="m-0 grid list-none grid-cols-5 gap-2 p-0">
-                {PALETTE.map((swatch) => (
-                  <li key={swatch.name} className="flex flex-col gap-2">
-                    <span className="h-14 border border-[var(--hairline)]" style={{ background: swatch.hex }} />
-                    <span className="text-sm leading-tight">{swatch.name}</span>
-                  </li>
-                ))}
-              </ul>
+                <span className="col-span-3 mt-4 text-center font-script text-[28px] text-terracotta">See the mood boards →</span>
+              </Link>
             </section>
 
             <section id="questions" className={`${section} pt-16 pb-12 min-[900px]:pt-24 min-[900px]:pb-24`}>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Stamp from "@/components/Stamp";
+import { ATTIRE_BOARDS, LOOK_SIZE } from "@/data/attire";
 import { EVENTS, type WeddingEvent } from "@/data/weddingData";
 
 export const dynamicParams = false;
@@ -30,6 +31,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const event = EVENTS[index];
   const prev = EVENTS[index - 1];
   const next = EVENTS[index + 1];
+  const attire = ATTIRE_BOARDS.find((board) => board.slug === event.slug);
   return (
     <div className="flex min-h-dvh flex-col text-burgundy">
       <Header />
@@ -37,7 +39,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         {/* Hero in the chapter colour, framed in gold. The wedding gets a second rule. */}
         <section className="relative overflow-hidden px-[22px] pt-10 pb-14 text-ivory min-[900px]:pt-16 min-[900px]:pb-20" style={{ background: TONE[event.tone] }}>
           <div className="linen grain" aria-hidden="true" />
-          <div className="pointer-events-none absolute inset-3 border border-gold/70 min-[900px]:inset-6" aria-hidden="true" />
+          <div className="orn-corners pointer-events-none absolute inset-3 border border-gold/70 [--orn:18px] min-[900px]:inset-6 min-[900px]:[--orn:26px]" aria-hidden="true" />
           {event.slug === "wedding" ? (
             <div className="pointer-events-none absolute inset-[18px] border border-gold/40 min-[900px]:inset-[34px]" aria-hidden="true" />
           ) : null}
@@ -66,11 +68,25 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
         <article className="mx-auto flex max-w-[640px] flex-col items-center px-[30px] pt-6 text-center">
           <p className="m-0 mt-6 max-w-[520px] text-[19px] leading-relaxed min-[900px]:text-xl">{event.description}</p>
-          <span className="mt-8 text-[56px] leading-none font-medium tracking-[0.14em] text-terracotta min-[900px]:text-[72px]">TBD</span>
-          <p className="m-0 mt-3 flex items-baseline gap-2.5">
-            <span className="font-script text-[28px] text-terracotta">Dress code</span>
-            <span className="text-lg">{event.dress}</span>
-          </p>
+          {attire ? (
+            <Link href={`/attire#${event.slug}`} className="passport-page mt-10 flex w-full max-w-[420px] flex-col items-center gap-4 px-8 py-7 text-center no-underline hover:text-burgundy min-[480px]:flex-row min-[480px]:gap-5 min-[480px]:py-6 min-[480px]:text-left">
+              <span className="flex shrink-0">
+                <Image src={attire.her.image} alt="" width={LOOK_SIZE.w} height={LOOK_SIZE.h} sizes="80px" className="on-paper h-auto w-[72px]" />
+                <Image src={attire.him.image} alt="" width={LOOK_SIZE.w} height={LOOK_SIZE.h} sizes="80px" className="on-paper -ml-3 h-auto w-[72px]" />
+              </span>
+              <span className="flex flex-col gap-1">
+                <span className="text-[11px] tracking-[0.24em] text-[#8a6a34] uppercase">Dress code</span>
+                <span className="font-script text-[34px] leading-tight text-oxblood">{event.dress}</span>
+                <span className="text-base italic">{attire.description}</span>
+                <span className="mt-1 text-[12px] tracking-[0.2em] text-sea uppercase">See the mood board →</span>
+              </span>
+            </Link>
+          ) : (
+            <p className="m-0 mt-8 flex items-baseline gap-2.5">
+              <span className="font-script text-[28px] text-terracotta">Dress code</span>
+              <span className="text-lg">{event.dress}</span>
+            </p>
+          )}
           <div className="mt-3 flex gap-6">
             {event.mapsUrl ? (
               <a href={event.mapsUrl} target="_blank" rel="noreferrer" className={capsLink}>

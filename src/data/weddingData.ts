@@ -99,9 +99,9 @@ export const EVENTS: WeddingEvent[] = [
     n: 1, numeral: "I", slug: "rehearsal-dinner", day: "Friday", date: "August 6",
     when: "Fri, Aug 6 · 8 PM", whenLong: "Friday, August 6 · 8 PM", whenShort: "August 6 · 8 PM", time: "20:00",
     startISO: "2027-08-06T20:00:00+02:00",
-    title: "Rehearsal dinner", venue: "Savina", place: "Herceg Novi", placeCaps: "HERCEG NOVI", dress: "Cocktail", description: "[Description from Nicole and Scott]",
+    title: "Rehearsal dinner", venue: "Savina", place: "Herceg Novi", placeCaps: "HERCEG NOVI", dress: "Mediterranean chic", description: "[Description from Nicole and Scott]",
     image: "/images/elegant/drawings/savina.webp", alt: "Ink drawing of the Savina monastery with its bell tower and pines",
-    painting: "/images/elegant/venues/savina.webp", paintingAlt: "Watercolor of a stone terrace under a grape pergola, with long tables above the bay", tone: "cypress", stamp: "round",
+    painting: "/images/elegant/venues/savina.webp", paintingAlt: "Watercolor of a terrace above the bay, a long table set with wine and olives, an olive tree and sailboats below", tone: "cypress", stamp: "round",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Savina+Herceg+Novi",
     lon: 18.5598, lat: 42.4555, x: 181.4, y: 198.4, cam: { cx: 181.4, cy: 198.4, w: 250 },
   },
@@ -109,9 +109,9 @@ export const EVENTS: WeddingEvent[] = [
     n: 2, numeral: "II", slug: "wedding", day: "Saturday", date: "August 7",
     when: "Sat, Aug 7 · 6 PM", whenLong: "Saturday, August 7 · 6 PM", whenShort: "August 7 · 6 PM", time: "18:00",
     startISO: "2027-08-07T18:00:00+02:00",
-    title: "The wedding", venue: "The Citadela", place: "Budva Old Town", placeCaps: "BUDVA", dress: "Black tie optional", description: "[Description from Nicole and Scott]",
+    title: "The wedding", venue: "The Citadela", place: "Budva Old Town", placeCaps: "BUDVA", dress: "Black tie", description: "[Description from Nicole and Scott]",
     image: "/images/elegant/drawings/citadela.webp", alt: "Ink drawing of the stone walls and bell tower at the Citadela in Budva",
-    painting: "/images/elegant/venues/citadela.webp", paintingAlt: "Watercolor of the Citadela terrace in Budva, stone walls and lanterns above the sea", tone: "burgundy", stamp: "rect",
+    painting: "/images/elegant/venues/citadela.webp", paintingAlt: "Watercolor of Budva Old Town, the Citadela walls on the rocks, the bell tower and terracotta roofs above the sea", tone: "burgundy", stamp: "rect",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Citadela+Budva",
     lon: 18.8378, lat: 42.2777, x: 813.2, y: 745.5, cam: { cx: 813.2, cy: 745.5, w: 250 },
   },
@@ -119,7 +119,7 @@ export const EVENTS: WeddingEvent[] = [
     n: 3, numeral: "III", slug: "farewell", day: "Sunday", date: "August 8",
     when: "Sun, Aug 8 · 1 PM", whenLong: "Sunday, August 8 · 1 PM", whenShort: "August 8 · 1 PM", time: "13:00",
     startISO: "2027-08-08T13:00:00+02:00",
-    title: "Farewell", venue: "Aura Beach Club", place: "Tivat", placeCaps: "TIVAT", dress: "Beach casual", description: "[Description from Nicole and Scott]",
+    title: "Farewell", venue: "Aura Beach Club", place: "Tivat", placeCaps: "TIVAT", dress: "Beach attire", description: "[Description from Nicole and Scott]",
     image: "/images/elegant/drawings/tivat.webp", alt: "Ink drawing of palms and a pool by the sea in Tivat",
     painting: "/images/elegant/venues/tivat.webp", paintingAlt: "Watercolor of the stone frame over the pool at Aura, palms and a sunset over the bay", tone: "adriatic", stamp: "oval",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Aura+Beach+Club+Tivat",
@@ -161,9 +161,9 @@ export const STAY_NOTE = "Hotel names and booking codes will follow by email.";
 
 /** Watercolour drawings on white, height 640. Show them with mix-blend-mode: multiply so the white drops out on linen. */
 export const ATTIRE = [
-  { when: "Rehearsal dinner", what: "Cocktail" },
-  { when: "Wedding", what: "Black tie optional" },
-  { when: "Farewell", what: "Beach casual" },
+  { when: "Rehearsal dinner", what: "Mediterranean chic" },
+  { when: "Wedding", what: "Black tie" },
+  { when: "Farewell", what: "Beach attire" },
 ];
 
 export const PALETTE = [

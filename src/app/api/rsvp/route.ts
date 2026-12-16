@@ -24,5 +24,6 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[rsvp email]", error);
   }
-  return NextResponse.json({ token: row.token });
+  // Declines get a token for the Sheet, but no travel or edit link.
+  return NextResponse.json({ token: row.attending === "yes" ? row.token : "" });
 }

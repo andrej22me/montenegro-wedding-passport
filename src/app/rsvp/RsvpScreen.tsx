@@ -397,7 +397,7 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
             </span>
             <input className="field-line" type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
           </label>
-          <div className="mt-2 flex flex-col gap-5 border border-[color-mix(in_srgb,var(--burgundy)_12%,transparent)] bg-paper p-5 shadow-card">
+          <div className="orn-frame mt-2 flex flex-col gap-5 border border-[color-mix(in_srgb,var(--burgundy)_12%,transparent)] bg-paper p-6 shadow-card">
             <SummaryBlock label="Guests" onEdit={() => go("who")}>
               {summary.map((item, index) => <SummaryRow key={index} name={item.name} value="" />)}
             </SummaryBlock>

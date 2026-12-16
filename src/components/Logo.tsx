@@ -1,10 +1,16 @@
-/** The couple's oval NS logo, drawn in currentColor through an alpha mask (public/images/elegant/logo/ns-logo-mask.png, 520×700). */
+/**
+ * The couple's NS monogram inside the passport cover's scroll cartouche, in antique gold foil.
+ * Two alpha masks on one element (see .logo-foil in elegant.css): the cartouche
+ * (public/images/elegant/logo/crest-cartouche.svg, 184×250, made by scripts/logo_crest.py)
+ * and the oval monogram (ns-logo-mask.png) at 76% of it, the proportions of the cover.
+ * `width` is the width of the whole crest.
+ */
 export default function Logo({ width, className = "" }: { width: number; className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`logo-mask block ${className}`}
-      style={{ width, height: Math.round((width * 700) / 520) }}
+      className={`logo-foil block ${className}`}
+      style={{ width, height: Math.round((width * 250) / 184) }}
     />
   );
 }
