@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import RsvpShell from "@/components/RsvpShell";
-import { AIRPORTS, FLIGHT_DATES, STAY_DATES } from "@/data/weddingData";
+import { AIRPORTS, CONTACT, FLIGHT_DATES, STAY_DATES } from "@/data/weddingData";
 
 type Group = {
   guests: string[];
@@ -62,7 +62,8 @@ export default function FlightsForm({
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [pickup, setPickup] = useState<"yes" | "no">(initialPickup);
+  // a first visit starts with no answer, so the pickup question is a real choice
+  const [pickup, setPickup] = useState<"yes" | "no" | "">(initialGroups.length ? initialPickup : "");
   const [groups, setGroups] = useState<Group[]>(initialGroups.length ? initialGroups : [blank(names, true)]);
 
   const assign = (groupIndex: number, name: string) => {
@@ -73,9 +74,24 @@ export default function FlightsForm({
     })));
   };
 
+  const removeGroup = (groupIndex: number) => {
+    if (closed || groupIndex === 0) return;
+    setGroups((current) => {
+      const freed = current[groupIndex].guests;
+      return current
+        .filter((_, index) => index !== groupIndex)
+        .map((group, index) => (index === 0 ? { ...group, guests: [...new Set([...group.guests, ...freed])] } : group));
+    });
+  };
+
   const save = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (closed) return;
+    if (!pickup) {
+      setMessage("Please choose whether you'd like an airport pickup.");
+      document.getElementById("pickup")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     setBusy(true);
     setMessage("");
     const company = String(new FormData(event.currentTarget).get("hp") ?? "");
@@ -132,9 +148,28 @@ export default function FlightsForm({
             </p>
           )}
         </div>
+        <fieldset id="pickup" className="orn-frame m-0 flex flex-col items-center gap-3 border border-[color-mix(in_srgb,var(--burgundy)_12%,transparent)] bg-paper px-5 pt-6 pb-6 text-center shadow-card">
+          <legend className="sr-only">Airport pickup</legend>
+          <p className="m-0 font-script text-[34px] leading-none text-terracotta" aria-hidden="true">Airport pickup</p>
+          <p className="m-0 text-lg leading-snug">Would you like {CONTACT.planner} to arrange your pickup from the airport?</p>
+          <div className="mt-1 flex w-full flex-col gap-2 min-[420px]:flex-row">
+            <Toggle pressed={pickup === "yes"} onClick={() => { if (!closed) setPickup("yes"); }}>Yes, please arrange it</Toggle>
+            <Toggle pressed={pickup === "no"} onClick={() => { if (!closed) setPickup("no"); }}>No, we&apos;ll make our own way</Toggle>
+          </div>
+          <p className="m-0 text-base leading-snug italic opacity-80">Please choose now. The planners will email you the pickup details separately, closer to the date.</p>
+        </fieldset>
         {groups.map((group, index) => (
           <fieldset key={index} className="flex flex-col gap-6 border-0 border-t border-burgundy p-0 pt-5">
-            {groups.length > 1 ? <legend className="float-left mb-1 w-full font-script text-[34px] leading-none text-terracotta">Group {index + 1}</legend> : null}
+            {groups.length > 1 ? (
+              <legend className="float-left mb-1 flex w-full items-baseline justify-between gap-3">
+                <span className="font-script text-[34px] leading-none text-terracotta">Group {index + 1}</span>
+                {index > 0 && !closed ? (
+                  <button type="button" onClick={() => removeGroup(index)} className="cursor-pointer border-0 bg-transparent p-0 text-[13px] tracking-[0.18em] text-burgundy uppercase underline underline-offset-4">
+                    Remove group
+                  </button>
+                ) : null}
+              </legend>
+            ) : null}
             {groups.length > 1 ? (
               <div className="flex flex-wrap gap-2">
                 {names.map((name) => {
@@ -180,13 +215,6 @@ export default function FlightsForm({
             Travelling separately?
           </button>
         ) : null}
-        <fieldset className="flex flex-col gap-3 border-0 border-t border-[var(--hairline)] p-0 pt-5">
-          <legend className="field-label float-left mb-1 w-full">Airport pickup?</legend>
-          <div className="flex gap-2">
-            <Toggle pressed={pickup === "yes"} onClick={() => { if (!closed) setPickup("yes"); }}>Yes</Toggle>
-            <Toggle pressed={pickup === "no"} onClick={() => { if (!closed) setPickup("no"); }}>No</Toggle>
-          </div>
-        </fieldset>
       </form>
     </RsvpShell>
   );
@@ -261,7 +289,7 @@ function Leg({
         </label>
         <label htmlFor={`${prefix}-time`} className="flex flex-col gap-1">
           <span className="field-label">Time</span>
-          <input id={`${prefix}-time`} readOnly={locked} value={time} placeholder="14:30" onChange={(event) => onChange({ arrival_time: event.target.value })} className="field-line" />
+          <input id={`${prefix}-time`} type="time" step={300} readOnly={locked} value={/^\d{2}:\d{2}$/.test(time) ? time : ""} onChange={(event) => onChange({ arrival_time: event.target.value })} className="field-line" />
         </label>
       </div>
       <label htmlFor={`${prefix}-flight`} className="flex flex-col gap-1">
@@ -272,13 +300,13 @@ function Leg({
   );
 }
 
-function Toggle({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: string }) {
+function Toggle({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={["btn h-11 min-w-[88px] border px-5 text-lg", pressed ? "border-burgundy bg-burgundy text-cream" : "border-[color-mix(in_srgb,var(--burgundy)_45%,transparent)] bg-transparent text-[var(--burgundy-soft)]"].join(" ")}
+      className={["btn min-h-11 min-w-[88px] flex-1 border px-4 py-2 text-[17px] leading-tight", pressed ? "border-burgundy bg-burgundy text-cream" : "border-[color-mix(in_srgb,var(--burgundy)_45%,transparent)] bg-transparent text-[var(--burgundy-soft)]"].join(" ")}
     >
       {children}
     </button>

@@ -469,3 +469,10 @@
 @media (prefers-reduced-motion: reduce) {
   .bay-rail-next.is-idle svg { animation: none; }
 }
+
+/* Phones: the painting is laid out at half size (the plane scales up to match, see PK in BayJourney),
+   flat instead of tilted, and the route shares its layer. This keeps the GPU layer small enough
+   that tiles are not dropped and redrawn while scrolling. */
+.bay.is-mobile .bay-plane { width: 1536px !important; height: 1321.5px !important; }
+.bay.is-mobile .bay-route { will-change: auto; }
+.bay.is-mobile .bay-vp { perspective: none; }

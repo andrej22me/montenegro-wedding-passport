@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Logo from "@/components/Logo";
 import { CONTACT, FOOTER_LINE } from "@/data/weddingData";
 
@@ -19,12 +18,6 @@ export default function Footer({ line = FOOTER_LINE }: { line?: string }) {
       <p className="m-0 mt-4 flex gap-4 text-[10px] tracking-[0.16em] text-sea/60 uppercase">
         <a href="/?passport" className="no-underline hover:text-olive-dark">
           Open the passport again
-        </a>
-        <Link href="/credits" className="no-underline hover:text-olive-dark">
-          Credits
-        </Link>
-        <a href="https://www.openstreetmap.org/copyright" className="no-underline hover:text-olive-dark">
-          © OpenStreetMap
         </a>
       </p>
     </footer>

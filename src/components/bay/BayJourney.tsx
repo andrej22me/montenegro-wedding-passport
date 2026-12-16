@@ -127,6 +127,8 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
     let p = 0, v = 0, target = 0, raf = 0, last = 0;
     let tween: { from: number; to: number; t0: number; dur: number } | null = null;
     let VW = 1, VH = 1, mobile = false;
+    /** Phones lay the painting out at half size (see .is-mobile .bay-plane), so the plane scales twice as far. */
+    const PK = () => (mobile ? 0.5 : 1);
     let dotScale = 0; // zoom the dots were last styled for
     const revealOff = E.reveal.map(() => -1);
 
@@ -141,9 +143,9 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
     };
 
     // Camera framings. Map units are the painting's pixels.
-    const overview = (): Cam => (mobile ? { x: 1420, y: 1500, w: 2300, tilt: 12, ox: 0, oy: 0.02 } : { x: 1560, y: 1540, w: 3300, tilt: 16, ox: 0, oy: 0 });
+    const overview = (): Cam => (mobile ? { x: 1420, y: 1500, w: 2300, tilt: 0, ox: 0, oy: 0.02 } : { x: 1560, y: 1540, w: 3300, tilt: 16, ox: 0, oy: 0 });
     const journey = (fx: number, fy: number): Cam => {
-      const M = mobile ? { x: 1500, y: 1500, w: 1250, tilt: 20, ox: 0, oy: 0.02 } : { x: 1560, y: 1520, w: 2350, tilt: 22, ox: 0.1, oy: 0 };
+      const M = mobile ? { x: 1500, y: 1500, w: 1250, tilt: 0, ox: 0, oy: 0.02 } : { x: 1560, y: 1520, w: 2350, tilt: 22, ox: 0.1, oy: 0 };
       const k = mobile ? [0.9, 0.85] : [0.55, 0.5];
       return { ...M, x: M.x + k[0] * (fx - M.x), y: M.y + k[1] * (fy - M.y) };
     };
@@ -211,8 +213,8 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
       const cx = VW / 2 + cam.ox * VW, cy = VH / 2 + cam.oy * VH;
       E.vp.style.perspectiveOrigin = `${cx}px ${cy}px`;
       E.tilt.style.transformOrigin = `${cx}px ${cy}px`;
-      E.tilt.style.transform = `rotateX(${cam.tilt.toFixed(2)}deg)`;
-      E.plane.style.transform = `translate3d(${(cx - cam.x * s).toFixed(2)}px,${(cy - cam.y * s).toFixed(2)}px,0) scale(${s.toFixed(5)})`;
+      E.tilt.style.transform = cam.tilt ? `rotateX(${cam.tilt.toFixed(2)}deg)` : "none";
+      E.plane.style.transform = `translate3d(${(cx - cam.x * s).toFixed(2)}px,${(cy - cam.y * s).toFixed(2)}px,0) scale(${(s / PK()).toFixed(5)})`;
       // The map gives way to the venue as the camera dives in.
       E.vp.style.opacity = (1 - 0.96 * smooth(0.15, 0.9, c.dive)).toFixed(3);
 
@@ -415,7 +417,7 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
                 <source media="(max-width: 899px)" srcSet="/images/elegant/map/bay-1536.webp" />
                 <img className="bay-img" src={BAY.src} alt="" width={BAY.w} height={BAY.h} decoding="async" fetchPriority="high" />
               </picture>
-              <svg width={BAY.w} height={BAY.h} viewBox={`0 0 ${BAY.w} ${BAY.h}`} className="bay-route">
+              <svg width="100%" height="100%" viewBox={`0 0 ${BAY.w} ${BAY.h}`} className="bay-route">
                 <defs>
                   {LEGS.map((leg, i) => (
                     <mask key={i} id={`bay-m${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width={BAY.w} height={BAY.h}>
