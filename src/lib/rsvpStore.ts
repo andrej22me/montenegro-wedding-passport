@@ -134,14 +134,18 @@ export function parseRsvp(body: Record<string, unknown>): RsvpInput | null {
   if (!attending || !lead || !validEmail(email)) return null;
   const guests = attending === "yes" ? namesOf(body.guests, lead) : [lead];
   if (!guests.length || guests[0] !== lead) return null;
+  const events = attending === "yes" ? eventsOf(body.events, guests) : Object.fromEntries(SLUGS.map((slug) => [slug, []]));
+  const meals = attending === "yes" ? mealOf(body.meal, guests) : {};
+  // a meal is only asked for the wedding dinner
+  for (const name of Object.keys(meals)) if (!events.wedding?.includes(name)) meals[name] = "";
   return {
     attending,
     lead_name: lead,
     guests,
     email,
     whatsapp: clip(body.whatsapp, LIMITS.phone),
-    events: attending === "yes" ? eventsOf(body.events, guests) : Object.fromEntries(SLUGS.map((slug) => [slug, []])),
-    meal: attending === "yes" ? mealOf(body.meal, guests) : {},
+    events,
+    meal: meals,
     dietary: attending === "yes" ? dietaryOf(body.dietary, guests) : {},
     note: attending === "no" ? clip(body.note, LIMITS.note) : "",
     token: typeof body.token === "string" ? body.token : undefined,

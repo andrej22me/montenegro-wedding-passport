@@ -171,7 +171,7 @@ export function renderRsvpEmail(row: ResponseRow, origin: string): Email {
   // Plain text, for clients that show no HTML and for spam filters.
   const guestLines = people.map((name) => {
     const count = EVENTS.filter((event) => row.events[event.slug]?.includes(name)).length;
-    const food = [row.meal[name], row.dietary[name]].filter(Boolean).join(", ");
+    const food = [row.meal[name] ? `${row.meal[name]} at the wedding dinner` : "", row.dietary[name]].filter(Boolean).join(", ");
     return `${name}: ${count === 0 ? "Not attending" : `${count} of ${EVENTS.length} events`}${food ? ` · ${food}` : ""}`;
   });
   const eventLines = events.map((event) => {
@@ -198,7 +198,7 @@ export function renderRsvpEmail(row: ResponseRow, origin: string): Email {
   const party = people
     .map((name) => {
       const count = EVENTS.filter((event) => row.events[event.slug]?.includes(name)).length;
-      const food = [row.meal[name], row.dietary[name]].filter(Boolean).join(", ");
+      const food = [row.meal[name] ? `${row.meal[name]} at the wedding dinner` : "", row.dietary[name]].filter(Boolean).join(", ");
       return `<tr>
         <td style="padding:12px 0;border-bottom:1px solid ${GOLD_SOFT};font-size:19px;color:${OXBLOOD};text-align:left;">${esc(name)}${food ? `<br><span style="font-size:15px;font-style:italic;color:${MUTED};">${esc(food)}</span>` : ""}</td>
         <td style="padding:12px 0;border-bottom:1px solid ${GOLD_SOFT};font-size:16px;color:${INK};text-align:right;vertical-align:top;white-space:nowrap;">${count === 0 ? "Not attending" : `${count} of ${EVENTS.length} events`}</td>

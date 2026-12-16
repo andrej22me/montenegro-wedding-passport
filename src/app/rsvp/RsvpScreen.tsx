@@ -8,7 +8,7 @@ import RsvpShell from "@/components/RsvpShell";
 import { CONTACT, COUPLE, EVENTS as DEFAULT_EVENTS, MEALS, type WeddingEvent } from "@/data/weddingData";
 
 const STORAGE = "ns-rsvp-draft";
-const STEPS = ["choose", "who", "events", "contact", "decline", "done", "declined"] as const;
+const STEPS = ["choose", "who", "events", "meal", "contact", "decline", "done", "declined"] as const;
 type Step = (typeof STEPS)[number];
 
 type Draft = {
@@ -144,20 +144,28 @@ export default function RsvpScreen({
     window.history.pushState(null, "", href);
   };
 
-  const backTo = { who: "choose", events: "who", contact: "events", decline: "choose" } as const;
   const on = (eventIndex: number, guestIndex: number) => att[eventIndex]?.[guestIndex] !== false;
+  // Meal choice only matters for the wedding dinner (the rehearsal dinner is served family style).
+  const W = EVENTS.findIndex((item) => item.slug === "wedding");
+  const atWedding = (guestIndex: number) => W >= 0 && on(W, guestIndex);
+  const atAny = (guestIndex: number) => EVENTS.some((_, eventIndex) => on(eventIndex, guestIndex));
+  const diners = guests.map((_, index) => index).filter(atAny);
+  const afterEvents: Step = diners.length ? "meal" : "contact";
+  const backTo = { who: "choose", events: "who", meal: "events", contact: afterEvents === "meal" ? "meal" : "events", decline: "choose" } as const;
   const counts = guests.map((_, guestIndex) => EVENTS.filter((_, eventIndex) => on(eventIndex, guestIndex)).length);
   const summary = guests.map((guest, index) => ({
     name: guest.trim() || `Guest ${index + 1}`,
     count: counts[index] === 0 ? "Not attending" : `${counts[index]} of ${EVENTS.length} events`,
   }));
   const nameOk = (index: number) => (guests[index] ?? "").trim().length > 1;
-  // Every card needs a name and a meal; the X is the only way to drop a guest.
-  const whoOk = guests.every((_, index) => nameOk(index) && Boolean(meal[index]));
+  // Every card needs a name; the X is the only way to drop a guest.
+  const whoOk = guests.every((_, index) => nameOk(index));
+  const mealOk = guests.every((_, index) => !atWedding(index) || Boolean(meal[index]));
   const eventsFor = (index: number) => EVENTS.filter((_, eventIndex) => on(eventIndex, index)).map((item) => item.title.replace(/^The (\w)/, (_, first: string) => first.toUpperCase())).join(", ") || "Not attending";
-  const food = (index: number) => [meal[index], diet[index]?.trim()].filter(Boolean).join(", ") || "None";
+  const food = (index: number) => [atWedding(index) ? meal[index] : "", diet[index]?.trim()].filter(Boolean).join(", ") || "None";
   const declineOk = dname.trim().length > 1 && emailOk(email);
-  const stepNum = step === "who" ? 1 : step === "events" ? 2 : step === "contact" ? 3 : 0;
+  const stepTotal = afterEvents === "meal" ? 4 : 3;
+  const stepNum = step === "who" ? 1 : step === "events" ? 2 : step === "meal" ? 3 : step === "contact" ? stepTotal : 0;
 
   const toggle = (eventIndex: number, guestIndex: number) => {
     setAtt((current) => {
@@ -197,7 +205,7 @@ export default function RsvpScreen({
         whatsapp: attending === "yes" ? phone : "",
         note: attending === "no" ? note : "",
         token: seed?.token,
-        meal: Object.fromEntries(people.map((person) => [person.name, attending === "yes" ? meal[person.index] ?? "" : ""])),
+        meal: Object.fromEntries(people.map((person) => [person.name, attending === "yes" && atWedding(person.index) ? meal[person.index] ?? "" : ""])),
         dietary: Object.fromEntries(people.map((person) => [person.name, attending === "yes" ? diet[person.index] ?? "" : ""])),
         events: Object.fromEntries(
           EVENTS.map((item, eventIndex) => [
@@ -268,18 +276,19 @@ export default function RsvpScreen({
     );
   }
 
-  const title = step === "who" ? "Who's coming?" : step === "events" ? "Which events?" : step === "contact" ? "Where can we reach you?" : "We'll miss you";
+  const title = step === "who" ? "Who's coming?" : step === "events" ? "Which events?" : step === "meal" ? "At the table" : step === "contact" ? "Where can we reach you?" : "We'll miss you";
 
   let bar: React.ReactNode = null;
-  if (step === "who") bar = <StepButton label="Continue" onClick={() => (whoOk ? go("events") : setTried(true))} />;
-  if (step === "events") bar = <StepButton label="Continue" onClick={() => go("contact")} />;
+  if (step === "who") bar = <StepButton label="Continue" onClick={() => (whoOk ? (setTried(false), go("events")) : setTried(true))} />;
+  if (step === "events") bar = <StepButton label="Continue" onClick={() => go(afterEvents)} />;
+  if (step === "meal") bar = <StepButton label="Continue" onClick={() => (mealOk ? (setTried(false), go("contact")) : setTried(true))} />;
   if (step === "contact") bar = <StepButton label="Send reply" type="submit" form="rsvp-contact" disabled={!emailOk(email) || busy} />;
   if (step === "decline") bar = <StepButton label="Send reply" type="submit" form="rsvp-decline" disabled={!declineOk || busy} />;
 
   return (
     <RsvpShell
       back={{ onClick: () => go(backTo[step]) }}
-      step={stepNum > 0 ? [stepNum, 3] : undefined}
+      step={stepNum > 0 ? [stepNum, stepTotal] : undefined}
       bar={<div className="flex flex-col gap-2">{message ? <p role="alert" className="m-0 text-center text-base">{message}</p> : null}{bar}</div>}
     >
       <h1 ref={titleRef} tabIndex={-1} className="mt-[26px] mb-[22px] text-center font-script text-[52px] leading-none font-normal text-terracotta outline-none">
@@ -315,38 +324,6 @@ export default function RsvpScreen({
                   </button>
                 ) : null}
               </div>
-              <fieldset className="m-0 border-0 p-0">
-                <legend className="field-label mb-2 p-0">Meal preference</legend>
-                <div className="flex flex-wrap gap-2">
-                  {MEALS.map((option) => (
-                    <label
-                      key={option}
-                      className="inline-flex h-11 cursor-pointer items-center rounded-full border border-[color-mix(in_srgb,var(--burgundy)_45%,transparent)] px-4 text-[17px] text-[var(--burgundy-soft)] has-checked:border-burgundy has-checked:bg-burgundy has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-burgundy"
-                    >
-                      <input
-                        type="radio"
-                        className="sr-only"
-                        name={`meal-${index}`}
-                        value={option}
-                        checked={meal[index] === option}
-                        onChange={() => setMeal((current) => guests.map((_, itemIndex) => (itemIndex === index ? option : current[itemIndex] ?? "")))}
-                      />
-                      {option}
-                    </label>
-                  ))}
-                </div>
-                {tried && !meal[index] ? (
-                  <p role="alert" className="m-0 mt-2 text-[15px] text-terracotta italic">
-                    Please choose a meal
-                  </p>
-                ) : null}
-              </fieldset>
-              <label className="flex flex-col gap-1">
-                <span className="field-label">
-                  Dietary needs <span className="tracking-normal normal-case italic">(optional)</span>
-                </span>
-                <input className="field-line" type="text" value={diet[index] ?? ""} onChange={(event) => setDiet((current) => current.map((item, itemIndex) => (itemIndex === index ? event.target.value : item)))} />
-              </label>
             </div>
           ))}
           {guests.length < 6 ? (
@@ -409,6 +386,53 @@ export default function RsvpScreen({
         </div>
       ) : null}
 
+      {step === "meal" ? (
+        <div className="flex flex-col gap-6">
+          <p className="m-0 -mt-2 text-center text-lg leading-snug italic">
+            Please choose a meal for the wedding dinner on Saturday. The rehearsal dinner is served family style.
+          </p>
+          {diners.map((index) => (
+            <div key={index} className="orn-frame flex flex-col gap-4 border border-[color-mix(in_srgb,var(--burgundy)_12%,transparent)] bg-paper px-5 pt-5 pb-6 shadow-card">
+              <p className="m-0 font-script text-[30px] leading-none text-terracotta">{firstName(guests[index], index)}</p>
+              {atWedding(index) ? (
+              <fieldset className="m-0 border-0 p-0">
+                <legend className="field-label mb-2 p-0">Wedding dinner</legend>
+                <div className="flex flex-wrap gap-2">
+                  {MEALS.map((option) => (
+                    <label
+                      key={option}
+                      className="inline-flex h-11 cursor-pointer items-center rounded-full border border-[color-mix(in_srgb,var(--burgundy)_45%,transparent)] px-4 text-[17px] text-[var(--burgundy-soft)] has-checked:border-burgundy has-checked:bg-burgundy has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-burgundy"
+                    >
+                      <input
+                        type="radio"
+                        className="sr-only"
+                        name={`meal-${index}`}
+                        value={option}
+                        checked={meal[index] === option}
+                        onChange={() => setMeal((current) => guests.map((_, itemIndex) => (itemIndex === index ? option : current[itemIndex] ?? "")))}
+                      />
+                      {option}
+                    </label>
+                  ))}
+                </div>
+                {tried && !meal[index] ? (
+                  <p role="alert" className="m-0 mt-2 text-[15px] text-terracotta italic">
+                    Please choose a meal
+                  </p>
+                ) : null}
+              </fieldset>
+              ) : null}
+              <label className="flex flex-col gap-1">
+                <span className="field-label">
+                  Dietary needs <span className="tracking-normal normal-case italic">(optional)</span>
+                </span>
+                <input className="field-line" type="text" value={diet[index] ?? ""} onChange={(event) => setDiet((current) => current.map((item, itemIndex) => (itemIndex === index ? event.target.value : item)))} />
+              </label>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
       {step === "contact" ? (
         <form id="rsvp-contact" onSubmit={(event) => send(event, "yes")} className="flex flex-col gap-6">
           <Honeypot />
@@ -428,7 +452,7 @@ export default function RsvpScreen({
               <div key={index} className={`flex flex-col ${index > 0 ? "border-t border-[var(--hairline)] pt-4" : ""}`}>
                 <p className="m-0 font-script text-[30px] leading-none text-terracotta">{item.name}</p>
                 <SummaryLine label="Events" value={eventsFor(index)} onEdit={() => go("events")} />
-                <SummaryLine label="Meal" value={food(index)} onEdit={() => go("who")} />
+                {atAny(index) ? <SummaryLine label={atWedding(index) ? "Wedding dinner" : "Dietary needs"} value={food(index)} onEdit={() => go("meal")} /> : null}
               </div>
             ))}
           </div>
