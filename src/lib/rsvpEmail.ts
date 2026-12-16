@@ -126,7 +126,9 @@ async function deliver(to: string, subject: string, text: string, html: string) 
   }
   const { Resend } = await import("resend");
   const resend = new Resend(key);
-  const result = await resend.emails.send({ from, to, subject, text, html });
+  // a guest hitting Reply reaches the planners (the sending address has no inbox)
+  const replyTo = process.env.RESEND_REPLY_TO || undefined;
+  const result = await resend.emails.send({ from, to, subject, text, html, replyTo });
   if (result.error) throw new Error(result.error.message);
 }
 
