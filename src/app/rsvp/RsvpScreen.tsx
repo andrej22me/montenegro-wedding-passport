@@ -389,7 +389,7 @@ export default function RsvpScreen({
       {step === "meal" ? (
         <div className="flex flex-col gap-6">
           <p className="m-0 -mt-2 text-center text-lg leading-snug italic">
-            Please choose a meal for the wedding dinner on Saturday. The rehearsal dinner is served family style.
+            Please choose a meal for the wedding dinner on Saturday.
           </p>
           {diners.map((index) => (
             <div key={index} className="orn-frame flex flex-col gap-4 border border-[color-mix(in_srgb,var(--burgundy)_12%,transparent)] bg-paper px-5 pt-5 pb-6 shadow-card">
