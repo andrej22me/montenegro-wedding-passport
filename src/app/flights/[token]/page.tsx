@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getFlights } from "@/lib/rsvpStore";
 import FlightsForm from "./FlightsForm";
 
-export const metadata: Metadata = { title: "Your flights" };
+export const metadata: Metadata = { title: "Your travel" };
 
 export default async function FlightsPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -25,6 +25,9 @@ export default async function FlightsPage({ params }: { params: Promise<{ token:
         departure_date: group.departure_date,
         departure_time: group.departure_time,
         departure_flight: group.departure_flight,
+        hotel: group.hotel,
+        check_in: group.check_in,
+        check_out: group.check_out,
       }))}
     />
   );

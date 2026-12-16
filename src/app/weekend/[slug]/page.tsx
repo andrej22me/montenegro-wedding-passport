@@ -7,6 +7,10 @@ import Header from "@/components/Header";
 import Stamp from "@/components/Stamp";
 import { ATTIRE_BOARDS, LOOK_SIZE } from "@/data/attire";
 import { EVENTS, type WeddingEvent } from "@/data/weddingData";
+import { getContent } from "@/lib/content";
+
+/** Site text comes from the Google Sheet; refresh it every five minutes. */
+export const revalidate = 300;
 
 export const dynamicParams = false;
 
@@ -16,7 +20,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const event = EVENTS.find((item) => item.slug === slug);
+  const event = (await getContent()).events.find((item) => item.slug === slug);
   return { title: event?.title ?? "The weekend" };
 }
 
@@ -26,11 +30,12 @@ const capsLink = "flex min-h-11 items-center text-[13px] tracking-[0.22em] text-
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const index = EVENTS.findIndex((item) => item.slug === slug);
+  const { events } = await getContent();
+  const index = events.findIndex((item) => item.slug === slug);
   if (index < 0) notFound();
-  const event = EVENTS[index];
-  const prev = EVENTS[index - 1];
-  const next = EVENTS[index + 1];
+  const event = events[index];
+  const prev = events[index - 1];
+  const next = events[index + 1];
   const attire = ATTIRE_BOARDS.find((board) => board.slug === event.slug);
   return (
     <div className="flex min-h-dvh flex-col text-burgundy">

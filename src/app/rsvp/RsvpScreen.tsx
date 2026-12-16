@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import RsvpShell from "@/components/RsvpShell";
-import WaxSeal from "@/components/WaxSeal";
-import { CONTACT, COUPLE, EVENTS, MEALS } from "@/data/weddingData";
+import { CONTACT, COUPLE, EVENTS as DEFAULT_EVENTS, MEALS, type WeddingEvent } from "@/data/weddingData";
 
 const STORAGE = "ns-rsvp-draft";
 const STEPS = ["choose", "who", "events", "contact", "decline", "done", "declined"] as const;
@@ -34,14 +33,13 @@ export type ReplySeed = {
   whatsapp: string;
 };
 
-export const SEAL_SHADOW = "drop-shadow(0 8px 10px rgba(20,14,8,0.4))";
 const stepButton = "btn btn-solid h-[58px] w-full border-0 bg-burgundy text-[15px] tracking-[0.22em] text-cream uppercase";
 const capsLink = "inline-flex min-h-11 items-center text-[13px] tracking-[0.2em] text-sea uppercase no-underline hover:text-olive-dark";
 
 function attendanceFrom(seed?: ReplySeed) {
   if (!seed) return {};
   return Object.fromEntries(
-    EVENTS.map((event, eventIndex) => [
+    DEFAULT_EVENTS.map((event, eventIndex) => [
       eventIndex,
       seed.guests.map((name) => seed.events[event.slug]?.includes(name) !== false),
     ]),
@@ -77,7 +75,10 @@ function loadDraft(): Draft | null {
   }
 }
 
-export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed; locked?: boolean }) {
+export default function RsvpScreen({
+  seed, locked = false, events = DEFAULT_EVENTS, replyByScript = COUPLE.replyByScript,
+}: { seed?: ReplySeed; locked?: boolean; events?: WeddingEvent[]; replyByScript?: string }) {
+  const EVENTS = events;
   const router = useRouter();
   const params = useSearchParams();
   const editing = Boolean(seed);
@@ -94,6 +95,7 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
   const [phone, setPhone] = useState(seed?.whatsapp ?? "");
   const [note, setNote] = useState("");
   const [dname, setDname] = useState("");
+  const [tried, setTried] = useState(false);
   const [done, setDone] = useState<Draft["done"]>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -144,7 +146,10 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
     name: guest.trim() || `Guest ${index + 1}`,
     count: counts[index] === 0 ? "Not attending" : `${counts[index]} of ${EVENTS.length} events`,
   }));
-  const whoOk = (guests[0] ?? "").trim().length > 1 && guests.every((guest, index) => !guest.trim() || Boolean(meal[index]));
+  const nameOk = (index: number) => (guests[index] ?? "").trim().length > 1;
+  // Every card needs a name and a meal; the X is the only way to drop a guest.
+  const whoOk = guests.every((_, index) => nameOk(index) && Boolean(meal[index]));
+  const eventsFor = (index: number) => EVENTS.filter((_, eventIndex) => on(eventIndex, index)).map((item) => item.title.replace(/^The (\w)/, (_, first: string) => first.toUpperCase())).join(", ") || "Not attending";
   const food = (index: number) => [meal[index], diet[index]?.trim()].filter(Boolean).join(", ") || "None";
   const declineOk = dname.trim().length > 1 && emailOk(email);
   const stepNum = step === "who" ? 1 : step === "events" ? 2 : step === "contact" ? 3 : 0;
@@ -237,7 +242,7 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
   if (step === "choose") {
     return (
       <RsvpShell tone="olive">
-        <Choose onAccept={() => go("who")} onDecline={() => go("decline")} />
+        <Choose replyByScript={replyByScript} onAccept={() => go("who")} onDecline={() => go("decline")} />
       </RsvpShell>
     );
   }
@@ -261,7 +266,7 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
   const title = step === "who" ? "Who's coming?" : step === "events" ? "Which events?" : step === "contact" ? "Where can we reach you?" : "We'll miss you";
 
   let bar: React.ReactNode = null;
-  if (step === "who") bar = <StepButton label="Continue" disabled={!whoOk} onClick={() => go("events")} />;
+  if (step === "who") bar = <StepButton label="Continue" onClick={() => (whoOk ? go("events") : setTried(true))} />;
   if (step === "events") bar = <StepButton label="Continue" onClick={() => go("contact")} />;
   if (step === "contact") bar = <StepButton label="Send reply" type="submit" form="rsvp-contact" disabled={!emailOk(email) || busy} />;
   if (step === "decline") bar = <StepButton label="Send reply" type="submit" form="rsvp-decline" disabled={!declineOk || busy} />;
@@ -279,7 +284,8 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
       {step === "who" ? (
         <div className="flex flex-col gap-6">
           {guests.map((guest, index) => (
-            <div key={index} className={`flex flex-col gap-4 ${index > 0 ? "border-t border-[var(--hairline)] pt-5" : ""}`}>
+            <div key={index} className="orn-frame flex flex-col gap-4 border border-[color-mix(in_srgb,var(--burgundy)_12%,transparent)] bg-paper px-5 pt-5 pb-6 shadow-card">
+              <p className="m-0 font-script text-[30px] leading-none text-terracotta">{guest.trim() ? firstName(guest, index) : index === 0 ? "You" : `Guest ${index + 1}`}</p>
               <div className="flex items-end gap-3">
                 <label className="flex flex-1 flex-col gap-1">
                   <span className="field-label">{index === 0 ? "Your name" : `Guest ${index + 1}`}</span>
@@ -287,9 +293,16 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
                     className="field-line"
                     type="text"
                     autoComplete={index === 0 ? "name" : "off"}
+                    required
+                    aria-invalid={tried && !nameOk(index)}
                     value={guest}
                     onChange={(event) => setGuests((current) => current.map((item, itemIndex) => (itemIndex === index ? event.target.value : item)))}
                   />
+                  {tried && !nameOk(index) ? (
+                    <span role="alert" className="text-[15px] text-terracotta italic">
+                      {index === 0 ? "Please add your name" : "Please add a name, or remove this guest"}
+                    </span>
+                  ) : null}
                 </label>
                 {index > 0 ? (
                   <button type="button" aria-label={`Remove guest ${index + 1}`} onClick={() => removeGuest(index)} className="btn size-11 shrink-0 border-0 bg-transparent text-burgundy">
@@ -317,6 +330,11 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
                     </label>
                   ))}
                 </div>
+                {tried && !meal[index] ? (
+                  <p role="alert" className="m-0 mt-2 text-[15px] text-terracotta italic">
+                    Please choose a meal
+                  </p>
+                ) : null}
               </fieldset>
               <label className="flex flex-col gap-1">
                 <span className="field-label">
@@ -348,10 +366,12 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
           {EVENTS.map((item, eventIndex) => (
             <div
               key={item.slug}
-              className={`grid grid-cols-[72px_minmax(0,1fr)] items-start gap-4 py-[18px] ${eventIndex === 0 ? "border-t border-burgundy" : "border-t border-[color-mix(in_srgb,var(--burgundy)_22%,transparent)]"}`}
+              className={`grid grid-cols-[84px_minmax(0,1fr)] items-start gap-4 py-[18px] ${eventIndex === 0 ? "border-t border-burgundy" : "border-t border-[color-mix(in_srgb,var(--burgundy)_22%,transparent)]"}`}
             >
-              <span className="relative h-[92px] w-[72px] overflow-hidden rounded-[50%] border border-burgundy bg-paper">
-                <Image src={item.image} alt="" fill sizes="72px" className="object-cover" />
+              <span className="relative h-[108px] w-[84px] overflow-hidden rounded-[50%] border border-gold bg-paper p-[3px] shadow-[0_6px_16px_rgba(70,40,30,0.16)]">
+                <span className="relative block h-full w-full overflow-hidden rounded-[50%]">
+                  <Image src={item.painting} alt="" fill sizes="96px" className="object-cover" />
+                </span>
               </span>
               <div className="flex flex-col gap-1">
                 <span className="text-base font-medium tracking-[0.18em] text-olive uppercase">{item.title}</span>
@@ -390,6 +410,7 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
           <label className="flex flex-col gap-1">
             <span className="field-label">Email</span>
             <input className="field-line" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            <span className="text-[15px] italic opacity-80">Your confirmation and travel link will be sent here.</span>
           </label>
           <label className="flex flex-col gap-1">
             <span className="field-label">
@@ -398,15 +419,13 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
             <input className="field-line" type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
           </label>
           <div className="orn-frame mt-2 flex flex-col gap-5 border border-[color-mix(in_srgb,var(--burgundy)_12%,transparent)] bg-paper p-6 shadow-card">
-            <SummaryBlock label="Guests" onEdit={() => go("who")}>
-              {summary.map((item, index) => <SummaryRow key={index} name={item.name} value="" />)}
-            </SummaryBlock>
-            <SummaryBlock label="Events" onEdit={() => go("events")}>
-              {summary.map((item, index) => <SummaryRow key={index} name={firstName(guests[index] ?? "", index)} value={item.count} />)}
-            </SummaryBlock>
-            <SummaryBlock label="Meals" onEdit={() => go("who")}>
-              {summary.map((item, index) => <SummaryRow key={index} name={firstName(guests[index] ?? "", index)} value={food(index)} />)}
-            </SummaryBlock>
+            {summary.map((item, index) => (
+              <div key={index} className={`flex flex-col ${index > 0 ? "border-t border-[var(--hairline)] pt-4" : ""}`}>
+                <p className="m-0 font-script text-[30px] leading-none text-terracotta">{item.name}</p>
+                <SummaryLine label="Events" value={eventsFor(index)} onEdit={() => go("events")} />
+                <SummaryLine label="Meal" value={food(index)} onEdit={() => go("who")} />
+              </div>
+            ))}
           </div>
         </form>
       ) : null}
@@ -434,6 +453,18 @@ export default function RsvpScreen({ seed, locked = false }: { seed?: ReplySeed;
   );
 }
 
+function SummaryLine({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b border-[var(--hairline)] py-2 last:border-b-0">
+      <span className="field-label shrink-0">{label}</span>
+      <span className="flex-1 text-right text-[17px]">{value}</span>
+      <button type="button" onClick={onEdit} aria-label={`Edit ${label.toLowerCase()}`} className="h-9 shrink-0 cursor-pointer border-0 bg-transparent p-0 text-base text-burgundy underline underline-offset-4">
+        Edit
+      </button>
+    </div>
+  );
+}
+
 function SummaryBlock({ label, onEdit, children }: { label: string; onEdit: () => void; children: React.ReactNode }) {
   return (
     <div className="flex flex-col">
@@ -457,18 +488,15 @@ function SummaryRow({ name, value }: { name: string; value: string }) {
   );
 }
 
-function Choose({ onAccept, onDecline }: { onAccept: () => void; onDecline: () => void }) {
+function Choose({ replyByScript, onAccept, onDecline }: { replyByScript: string; onAccept: () => void; onDecline: () => void }) {
   return (
-    <div className="flex flex-1 flex-col items-center pt-2 pb-6 text-center min-[1024px]:justify-center">
-      <div className="mt-2" style={{ transform: "rotate(-8deg)", filter: SEAL_SHADOW }}>
-        <WaxSeal size={76} />
-      </div>
-      <h1 className="mt-5 mb-0 text-[32px] font-medium tracking-[0.2em] uppercase">Kindly RSVP</h1>
-      <p className="m-0 font-script text-[38px] text-sand">{COUPLE.replyByScript}</p>
+    <div className="flex flex-1 flex-col items-center justify-center pt-2 pb-10 text-center">
+      <h1 className="m-0 text-[32px] font-medium tracking-[0.2em] uppercase">Kindly RSVP</h1>
+      <p className="m-0 font-script text-[38px] text-sand">{replyByScript}</p>
       <p className="mt-3.5 mb-0 text-[13px] tracking-[0.24em] uppercase">
         {COUPLE.dates} · {COUPLE.place}
       </p>
-      <div className="mt-auto flex w-full flex-col gap-3 pt-6 min-[1024px]:mt-10">
+      <div className="mt-10 flex w-full flex-col gap-3">
         <button type="button" onClick={onAccept} className="btn h-[58px] w-full border-0 bg-cream text-[15px] tracking-[0.22em] text-olive-dark uppercase hover:bg-sand">
           Joyfully accepts
         </button>
@@ -484,10 +512,7 @@ function Choose({ onAccept, onDecline }: { onAccept: () => void; onDecline: () =
 function Done({ titleRef, declined, title, summary, token }: { titleRef: React.RefObject<HTMLHeadingElement | null>; declined: boolean; title: string; summary: { name: string; count: string }[]; token: string }) {
   return (
     <div className="flex flex-col items-center gap-3 pt-6 pb-4 text-center">
-      <div style={{ filter: SEAL_SHADOW }}>
-        <WaxSeal size={76} className="seal-stamp block" />
-      </div>
-      <h1 ref={titleRef} tabIndex={-1} aria-label={title} className="mt-5 mb-0 font-script text-[46px] leading-[1.15] font-normal text-balance outline-none">
+      <h1 ref={titleRef} tabIndex={-1} aria-label={title} className="mt-2 mb-0 font-script text-[46px] leading-[1.15] font-normal text-balance outline-none">
         <span className="write-in" style={{ animationDelay: "0.6s" }} aria-hidden="true">
           {title}
         </span>
@@ -504,11 +529,13 @@ function Done({ titleRef, declined, title, summary, token }: { titleRef: React.R
               </div>
             ))}
           </div>
+          <p className="m-0 text-lg leading-normal text-balance">
+            We&apos;ll email you a link to add your flights and hotel, so we can arrange your transfers.{token ? " You can also add them now." : ""}
+          </p>
           {token ? (
             <>
-              <Link href={`/flights/${token}`} className="btn btn-solid flex-col gap-1 bg-burgundy px-5 py-4 text-cream hover:text-cream">
-                <span className="text-[15px] tracking-[0.22em] uppercase">Add your flights</span>
-                <span className="text-base text-cream/80 italic">Or later, from the link in your email</span>
+              <Link href={`/flights/${token}`} className="btn btn-solid bg-burgundy px-5 py-4 text-cream hover:text-cream">
+                <span className="text-[15px] tracking-[0.22em] uppercase">Add flights and hotel</span>
               </Link>
               <Link href={`/rsvp/edit/${token}`} className={`${capsLink} justify-center`}>
                 Change your reply

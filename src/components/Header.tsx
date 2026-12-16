@@ -11,6 +11,8 @@ export const DAYS_NAV = EVENTS.map((event) => ({
   label: event.slug === "wedding" ? "The wedding day" : event.title,
   day: event.day,
   href: `/weekend/${event.slug}`,
+  // each day sits on its own event colour
+  tone: { cypress: "var(--cypress)", burgundy: "var(--oxblood)", adriatic: "var(--adriatic)" }[event.tone],
 }));
 
 export const NAV = [
@@ -59,9 +61,10 @@ export default function Header({
   return (
     <header
       className={[
-        "linen gilt-under top-0 z-30 h-[104px] text-burgundy transition-[box-shadow] duration-300 min-[1024px]:h-32",
+        "linen top-0 z-30 h-[104px] text-burgundy transition-[box-shadow] duration-300 min-[1024px]:h-32",
+        open ? "" : "gilt-under",
         overMap ? "absolute inset-x-0" : "sticky",
-        overMap || scrolled || open ? "shadow-[0_8px_18px_-12px_rgba(49,24,28,0.35)]" : "",
+        (overMap || scrolled) && !open ? "shadow-[0_8px_18px_-12px_rgba(49,24,28,0.35)]" : "",
       ].join(" ")}
     >
       <div className="grid h-full grid-cols-[1fr_auto_1fr] items-center px-3 min-[1024px]:px-12">
@@ -108,10 +111,11 @@ export default function Header({
                         <Link
                           href={day.href}
                           aria-current={day.href === pathname ? "page" : undefined}
-                          className="flex items-baseline justify-between gap-3 px-4 py-3 no-underline hover:bg-ivory aria-[current=page]:bg-ivory"
+                          style={{ backgroundColor: day.tone }}
+                          className="mb-1 flex items-baseline justify-between gap-3 px-4 py-3 text-cream no-underline transition-[filter] duration-300 hover:text-cream hover:brightness-110 aria-[current=page]:outline aria-[current=page]:outline-1 aria-[current=page]:-outline-offset-4 aria-[current=page]:outline-[#d7be80]"
                         >
-                          <span className="text-[13px] tracking-[0.2em] whitespace-nowrap text-olive uppercase">{day.label}</span>
-                          <span className="font-script text-[22px] leading-none text-terracotta">{day.day}</span>
+                          <span className="text-[13px] tracking-[0.2em] whitespace-nowrap uppercase">{day.label}</span>
+                          <span className="font-script text-[22px] leading-none text-[#e6d29c]">{day.day}</span>
                         </Link>
                       </li>
                     ))}
@@ -147,9 +151,15 @@ export default function Header({
       <nav
         id={menuId}
         aria-label="Menu"
-        hidden={overMap || !open}
-        className="linen gilt-under absolute inset-x-0 top-[calc(100%+4px)] px-[30px] pt-2 pb-6 min-[1024px]:hidden"
+        hidden={overMap}
+        inert={!open}
+        className={[
+          "linen gilt-under absolute inset-x-0 top-full grid shadow-[0_14px_24px_-16px_rgba(49,24,28,0.4)] transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,0.7,0.2,1)] motion-reduce:transition-none min-[1024px]:hidden",
+          open ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
+        ].join(" ")}
       >
+        <div className="min-h-0 overflow-hidden">
+        <div className="px-[30px] pt-2 pb-6">
         {NAV.map((item, index) => (
           <div key={item.href} className={index > 0 ? "border-t border-[var(--hairline)]" : ""}>
             <Link
@@ -160,16 +170,17 @@ export default function Header({
               {item.label}
             </Link>
             {item.href === "/weekend" ? (
-              <ul className="m-0 mb-3 flex list-none flex-col items-center p-0">
+              <ul className="m-0 mb-4 flex list-none flex-col gap-1.5 p-0">
                 {DAYS_NAV.map((day) => (
                   <li key={day.href}>
                     <Link
                       href={day.href}
                       onClick={() => setOpen(false)}
-                      className="flex min-h-11 items-baseline gap-3 no-underline"
+                      style={{ backgroundColor: day.tone }}
+                      className="flex min-h-12 items-center justify-center gap-3 text-cream no-underline hover:text-cream"
                     >
-                      <span className="font-script text-[22px] leading-none text-terracotta">{day.day}</span>
-                      <span className="text-[13px] tracking-[0.2em] text-burgundy uppercase">{day.label}</span>
+                      <span className="font-script text-[24px] leading-none text-[#e6d29c]">{day.day}</span>
+                      <span className="text-[13px] tracking-[0.2em] uppercase">{day.label}</span>
                     </Link>
                   </li>
                 ))}
@@ -177,6 +188,8 @@ export default function Header({
             ) : null}
           </div>
         ))}
+        </div>
+        </div>
       </nav>
     </header>
   );

@@ -24,6 +24,9 @@ export async function GET(_request: Request, context: Context) {
       departure_date: group.departure_date,
       departure_time: group.departure_time,
       departure_flight: group.departure_flight,
+      hotel: group.hotel,
+      check_in: group.check_in,
+      check_out: group.check_out,
     })),
   });
 }

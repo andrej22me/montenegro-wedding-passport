@@ -1,4 +1,5 @@
-import { COUPLE, EVENTS } from "@/data/weddingData";
+import { COUPLE } from "@/data/weddingData";
+import { getContent } from "@/lib/content";
 
 export const runtime = "nodejs";
 
@@ -27,7 +28,7 @@ function plusHours(iso: string, hours: number) {
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
-  const event = EVENTS.find((item) => item.slug === slug);
+  const event = (await getContent()).events.find((item) => item.slug === slug);
   if (!event) return new Response("Not found", { status: 404 });
 
   const endIso = plusHours(event.startISO, 3);

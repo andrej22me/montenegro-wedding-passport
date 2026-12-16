@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
-import { AIRPORTS, EDIT_DEADLINE, EVENTS, FLIGHT_DATES, MEALS } from "@/data/weddingData";
+import { AIRPORTS, EDIT_DEADLINE, EVENTS, FLIGHT_DATES, MEALS, STAY_DATES } from "@/data/weddingData";
 
 export const SLUGS = EVENTS.map((event) => event.slug);
 const AIRPORT_CODES = new Set(AIRPORTS.map((airport) => airport.code));
@@ -190,6 +190,11 @@ export function parseFlights(body: Record<string, unknown>, guests: string[]): F
   if (!listed.length) return null;
   const allowed = new Set(guests);
   const dates = new Set(FLIGHT_DATES);
+  const stays = new Set(STAY_DATES);
+  const stayDate = (value: unknown) => {
+    const next = clip(value, LIMITS.date);
+    return stays.has(next) ? next : "";
+  };
   const groups = listed.map((item) => {
     const group = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
     const names = (Array.isArray(group.guests) ? group.guests : []).map((name) => clip(name, LIMITS.name)).filter((name) => allowed.has(name));
@@ -208,8 +213,8 @@ export function parseFlights(body: Record<string, unknown>, guests: string[]): F
       departure_time: clip(group.departure_time, LIMITS.time),
       departure_flight: clip(group.departure_flight, LIMITS.flight),
       hotel: clip(group.hotel, LIMITS.hotel),
-      check_in: clip(group.check_in, LIMITS.date),
-      check_out: clip(group.check_out, LIMITS.date),
+      check_in: stayDate(group.check_in),
+      check_out: stayDate(group.check_out),
     };
   }).filter((group) => group.guests.length);
   if (!groups.length) return null;
@@ -222,18 +227,19 @@ export function parseFlights(body: Record<string, unknown>, guests: string[]): F
  * Local development without those vars: data/rsvp-mock.json.
  */
 
-function useScript() {
+export function useScript() {
   return Boolean(process.env.RSVP_SCRIPT_URL && process.env.RSVP_SCRIPT_SECRET);
 }
 
 type SheetRow = Record<string, string>;
 
-async function callScript<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
+/** `cacheable` is for the content read, which unstable_cache wraps; guest data is never cached. */
+export async function callScript<T>(action: string, payload: Record<string, unknown> = {}, cacheable = false): Promise<T> {
   const res = await fetch(process.env.RSVP_SCRIPT_URL as string, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ secret: process.env.RSVP_SCRIPT_SECRET, action, ...payload }),
-    cache: "no-store",
+    ...(cacheable ? {} : { cache: "no-store" as const }),
     redirect: "follow",
   });
   const text = await res.text();
@@ -500,9 +506,18 @@ export async function saveFlights(token: string, input: FlightsInput) {
   return "saved" as const;
 }
 
+/** Travel counts as complete when every guest is on a group with an arrival flight and a hotel. */
+export function travelComplete(guests: string[], groups: FlightGroup[]) {
+  return guests.every((name) => groups.some((group) => group.guests.includes(name) && group.arrival_flight && group.hotel));
+}
+
 export async function listAccepted(options: { missingFlightsOnly?: boolean } = {}) {
   const data = await readStore();
-  return data.responses.filter((row) => row.attending === "yes" && row.token && (!options.missingFlightsOnly || row.flights_status !== "added"));
+  return data.responses.filter((row) => {
+    if (row.attending !== "yes" || !row.token) return false;
+    if (!options.missingFlightsOnly) return true;
+    return !travelComplete(row.guests, data.flights.filter((group) => group.token === row.token));
+  });
 }
 
 export async function markReminded(tokens: string[], at: string) {

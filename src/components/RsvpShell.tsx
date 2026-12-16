@@ -46,8 +46,8 @@ export default function RsvpShell({
             </button>
           )}
           <Link href="/" aria-label="Nicole and Scott, home" className={`no-underline ${link}`}>
-            <Logo width={62} className="min-[1024px]:hidden" />
-            <Logo width={78} className="max-[1023px]:hidden" />
+            <Logo width={68} className="min-[1024px]:hidden" />
+            <Logo width={84} className="max-[1023px]:hidden" />
           </Link>
           {step ? (
             <span className="justify-self-end px-2 text-[13px] tracking-[0.2em] text-sea tabular-nums">

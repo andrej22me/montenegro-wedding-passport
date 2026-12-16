@@ -17,6 +17,9 @@ export default function Footer({ line = FOOTER_LINE }: { line?: string }) {
         P&lt;MNE&lt;NICOLE&lt;&lt;SCOTT&lt;&lt;&lt;&lt;050827&lt;BAY&lt;OF&lt;KOTOR&lt;&lt;&lt;
       </p>
       <p className="m-0 mt-4 flex gap-4 text-[10px] tracking-[0.16em] text-sea/60 uppercase">
+        <a href="/?passport" className="no-underline hover:text-olive-dark">
+          Open the passport again
+        </a>
         <Link href="/credits" className="no-underline hover:text-olive-dark">
           Credits
         </Link>

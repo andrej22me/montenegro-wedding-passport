@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import Stamp from "@/components/Stamp";
 import { BAY, BAY_LABELS, BAY_LEGS, BAY_PINS } from "@/data/bayRoute";
-import { EVENTS, type WeddingEvent } from "@/data/weddingData";
+import { EVENTS as DEFAULT_EVENTS, type WeddingEvent } from "@/data/weddingData";
 import "./bay.css";
 
 /**
@@ -44,6 +44,8 @@ const SEGS: Seg[] = (() => {
   });
 })();
 const INSIDE = [0, 1, 2].map((i) => SEGS.find((s) => s.kind === "inside" && s.i === i)!);
+/** Where each stop sits on the journey (0 to 1), for the rail and the next/previous buttons. */
+const MIDS = INSIDE.map((s) => (s.a + s.b) / 2);
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const smooth = (a: number, b: number, v: number) => {
@@ -89,7 +91,8 @@ function along(leg: (typeof LEGS)[number], u: number) {
   return { x: lerp(a[0], b[0], t), y: lerp(a[1], b[1], t), dx: b[0] - a[0] };
 }
 
-export default function BayJourney({ initialStop = null }: { initialStop?: number | null }) {
+export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS }: { initialStop?: number | null; events?: WeddingEvent[] }) {
+  const EVENTS = events;
   const rootRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -112,6 +115,10 @@ export default function BayJourney({ initialStop = null }: { initialStop?: numbe
       tabs: q<HTMLElement>(".bay-tabs"),
       tab: qa<HTMLButtonElement>(".bay-tab"),
       hint: q<HTMLElement>(".bay-hint"),
+      fill: q<HTMLElement>(".bay-rail-fill"),
+      stops: qa<HTMLButtonElement>(".bay-rail-stop"),
+      prev: q<HTMLButtonElement>(".bay-rail-prev"),
+      next: q<HTMLButtonElement>(".bay-rail-next"),
     };
     const revealLen = E.reveal.map((p) => p.getTotalLength());
     E.reveal.forEach((p, i) => (p.style.strokeDasharray = `${revealLen[i]} ${revealLen[i]}`));
@@ -272,6 +279,15 @@ export default function BayJourney({ initialStop = null }: { initialStop?: numbe
       });
       E.tab.forEach((b, i) => b.setAttribute("aria-current", i === cur ? "step" : "false"));
       E.hint.style.opacity = (1 - clamp(p / 0.025)).toFixed(3);
+
+      // The rail: always there, so it is clear the journey goes on.
+      E.fill.style.transform = `scaleY(${p.toFixed(4)})`;
+      E.stops.forEach((b, i) => {
+        b.classList.toggle("is-passed", p >= MIDS[i] - 0.01);
+        b.setAttribute("aria-current", i === c.stop ? "step" : "false");
+      });
+      E.prev.disabled = p < 0.01;
+      E.next.classList.toggle("is-idle", p < 0.03);
     };
 
     const tick = (ts: number) => {
@@ -333,7 +349,27 @@ export default function BayJourney({ initialStop = null }: { initialStop?: numbe
       read();
       update();
     };
+    /** Next or previous stop; past the last one, sail on out of the map. */
+    const step = (dir: 1 | -1) => {
+      const at = target;
+      if (dir > 0) {
+        const i = MIDS.findIndex((m) => m > at + 0.01);
+        if (i >= 0) goTo(i);
+        else window.scrollTo({ top: top() + span() + E.stick.offsetHeight * 0.6, behavior: "smooth" });
+      } else {
+        const i = MIDS.map((m, k) => (m < at - 0.01 ? k : -1)).filter((k) => k >= 0).pop();
+        if (i != null) goTo(i);
+        else window.scrollTo({ top: top(), behavior: "smooth" });
+      }
+    };
+
     const onClick = (ev: MouseEvent) => {
+      const stepper = (ev.target as Element).closest<HTMLElement>("[data-step]");
+      if (stepper) {
+        ev.preventDefault();
+        step(+stepper.dataset.step! as 1 | -1);
+        return;
+      }
       const el = (ev.target as Element).closest<HTMLElement>("[data-go]");
       if (!el) return;
       ev.preventDefault();
@@ -440,6 +476,33 @@ export default function BayJourney({ initialStop = null }: { initialStop?: numbe
               <span className="bay-tab-place">{event.placeCaps}</span>
             </button>
           ))}
+        </nav>
+
+        <nav className="bay-rail" aria-label="Sail the bay">
+          <button type="button" className="bay-rail-btn bay-rail-prev" data-step="-1" aria-label="Previous stop">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+          </button>
+          <div className="bay-rail-track">
+            <span className="bay-rail-fill" aria-hidden="true" />
+            {EVENTS.map((event, i) => (
+              <button
+                key={event.slug}
+                type="button"
+                className="bay-rail-stop"
+                data-go={i}
+                style={{ top: `${(MIDS[i] * 100).toFixed(2)}%`, "--tone": TONE[event.tone] } as React.CSSProperties}
+                aria-label={`${event.day}, ${event.title}`}
+              />
+            ))}
+          </div>
+          <button type="button" className="bay-rail-btn bay-rail-next" data-step="1" aria-label="Next stop">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+          </button>
+          <span className="bay-rail-cap" aria-hidden="true">Scroll</span>
         </nav>
 
         <div className="bay-hint" aria-hidden="true">

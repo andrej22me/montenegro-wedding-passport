@@ -225,6 +225,19 @@
   pointer-events: none;
 }
 .bay-card p { margin: 0; }
+/* The wedding reversed: oxblood leather and gold, so the main day stands out. */
+.bay-card.is-grand {
+  background: radial-gradient(120% 90% at 30% 20%, #7d2a38 0%, var(--oxblood) 55%, #4f1721 100%);
+  color: #efe3c4;
+  box-shadow: 0 22px 54px rgba(40, 10, 14, 0.38), 0 1px 0 rgba(40, 10, 14, 0.2);
+}
+.bay-card.is-grand::before { border-color: rgba(215, 190, 128, 0.75); }
+.bay-card.is-grand::after { border-color: rgba(215, 190, 128, 0.4); }
+.bay-card.is-grand .bay-kicker,
+.bay-card.is-grand .bay-venue,
+.bay-card.is-grand .bay-dress span { color: #e6d29c; }
+.bay-card.is-grand .bay-go { color: #e6d29c; border-color: #d7be80; }
+.bay-card.is-grand .bay-go:hover { background: #d7be80; border-color: #d7be80; color: var(--oxblood); }
 .bay-kicker {
   font-size: 12px;
   letter-spacing: 0.3em;
@@ -372,4 +385,86 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bay-hint svg { animation: none; }
+}
+
+/* The rail: progress, one diamond per stop, and next/previous. Always on screen, quiet. */
+.bay-rail {
+  position: absolute;
+  right: clamp(14px, 2.6vw, 40px);
+  top: 50%;
+  z-index: 6;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--oxblood);
+}
+.bay-rail-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(168, 135, 72, 0.55);
+  border-radius: 50%;
+  background: rgba(252, 244, 228, 0.88);
+  color: var(--oxblood);
+  box-shadow: 0 2px 10px rgba(70, 40, 30, 0.1);
+  cursor: pointer;
+  transition: opacity 0.4s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+.bay-rail-btn:hover { background: var(--ivory); }
+.bay-rail-btn:disabled { opacity: 0.35; cursor: default; }
+.bay-rail-next.is-idle svg { animation: bay-nudge 2.4s ease-in-out infinite; }
+.bay-rail-track {
+  position: relative;
+  width: 1px;
+  height: clamp(120px, 26vh, 220px);
+  background: rgba(168, 135, 72, 0.45);
+}
+.bay-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--terracotta);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.bay-rail-stop {
+  position: absolute;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.bay-rail-stop::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--tone);
+  background: var(--ivory);
+  transform: rotate(45deg);
+  transition: background-color 0.35s ease, transform 0.35s ease;
+}
+.bay-rail-stop.is-passed::before { background: var(--tone); }
+.bay-rail-stop[aria-current="step"]::before { background: var(--tone); transform: rotate(45deg) scale(1.45); }
+.bay-rail-cap {
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  writing-mode: vertical-rl;
+}
+.bay.is-mobile .bay-rail { right: 10px; top: 40%; gap: 8px; }
+.bay.is-mobile .bay-rail-btn { width: 32px; height: 32px; }
+.bay.is-mobile .bay-rail-track { height: 96px; }
+.bay.is-mobile .bay-rail-cap { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bay-rail-next.is-idle svg { animation: none; }
 }

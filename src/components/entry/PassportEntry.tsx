@@ -8,7 +8,7 @@ import { BOX, CARTOUCHE, Cartouche, Divider, Frame, GoldDefs, Guilloche, Rule } 
 
 /**
  * Passport entry (Ivana's version, "Entry, passport" board on the Elegant B page).
- * Full-screen overlay on "/", once per session. Markup, copy and motion follow
+ * Full-screen overlay on "/", shown once per browser (/?passport shows it again). Markup, copy and motion follow
  * reference/EnterB.prototype.html. Fonts come from --font-serif and --font-script.
  */
 
@@ -39,7 +39,7 @@ export function PassportEntry({
 
   const finish = (instant: boolean) => {
     try {
-      sessionStorage.setItem(SESSION_KEY, "seen");
+      localStorage.setItem(SESSION_KEY, "seen");
     } catch {}
     const done = () => {
       setGone(true);

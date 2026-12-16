@@ -5,9 +5,12 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SaveTheDateCard from "@/components/SaveTheDateCard";
 import BayJourney from "@/components/bay/BayJourney";
-import WaxSeal from "@/components/WaxSeal";
 import { PassportEntry } from "@/components/entry/PassportEntry";
 import { COUPLE, ENTRY_VISA } from "@/data/weddingData";
+import { getContent } from "@/lib/content";
+
+/** Site text comes from the Google Sheet; refresh it every five minutes. */
+export const revalidate = 300;
 
 const GUIDE_LINKS = [
   { label: "Travel & stay", href: "/guide#travel" },
@@ -17,7 +20,8 @@ const GUIDE_LINKS = [
 
 const shell = "mx-auto w-full max-w-[1200px] min-[1024px]:px-12 min-[1296px]:px-0";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const content = await getContent();
   const [first, second = ""] = COUPLE.names.split(" & ");
 
   return (
@@ -69,7 +73,7 @@ export default function HomePage() {
           <h2 id="weekend-title" className="orn-under m-0 text-center text-[26px] font-medium tracking-[0.22em] text-olive uppercase min-[900px]:text-[32px]">
             The weekend
           </h2>
-          <BayJourney />
+          <BayJourney events={content.events} />
         </section>
 
         {/* The couple: their photo in an arch, a few lines from them and the countdown to the wedding. */}
@@ -86,7 +90,7 @@ export default function HomePage() {
             <h2 id="couple-title" className="m-0 mt-2 font-script text-[64px] leading-[1.05] font-normal text-oxblood min-[900px]:text-[84px]">
               {first} <span className="amp text-terracotta">&amp;</span> {second}
             </h2>
-            <p className="m-0 mt-4 max-w-[480px] text-[22px] leading-[1.5] italic">{COUPLE.story}</p>
+            <p className="m-0 mt-4 max-w-[480px] text-[22px] leading-[1.5] italic">{content.story}</p>
             <div className="orn-over orn-start mt-10 flex w-full flex-col items-center min-[900px]:items-start">
               <p className="m-0 mb-5 font-script text-[30px] text-terracotta">Until we say yes</p>
               <Countdown to={COUPLE.weddingISO} className="min-[900px]:-ml-6" />
@@ -96,17 +100,10 @@ export default function HomePage() {
 
         {/* RSVP band in the passport's tooled leather */}
         <section className="leather tooled mt-24 text-cream min-[900px]:mt-28">
-          <div
-            className="absolute top-[-42px] left-1/2 min-[900px]:top-[-48px]"
-            style={{ transform: "translateX(-50%) rotate(-8deg)", filter: "drop-shadow(0 6px 8px rgba(30,20,10,.35))" }}
-          >
-            <WaxSeal size={84} className="block min-[900px]:hidden" />
-            <WaxSeal size={96} className="hidden min-[900px]:block" />
-          </div>
-          <div className={`${shell} relative flex flex-col items-center gap-1 px-8 pt-16 pb-[60px] text-center min-[900px]:flex-row min-[900px]:justify-between min-[900px]:pt-[72px] min-[900px]:pb-16 min-[900px]:text-left`}>
+          <div className={`${shell} relative flex flex-col items-center gap-1 px-8 pt-14 pb-[56px] text-center min-[900px]:flex-row min-[900px]:justify-between min-[900px]:pt-16 min-[900px]:pb-16 min-[900px]:text-left`}>
             <div className="flex flex-col gap-1 min-[900px]:gap-0.5">
               <h2 className="foil-text m-0 text-[30px] font-medium tracking-[0.2em] uppercase min-[900px]:text-4xl min-[900px]:tracking-[0.22em]">Kindly RSVP</h2>
-              <p className="m-0 mb-6 font-script text-4xl text-sand min-[900px]:mb-0 min-[900px]:text-[42px]">{COUPLE.replyByScript}</p>
+              <p className="m-0 mb-6 font-script text-4xl text-sand min-[900px]:mb-0 min-[900px]:text-[42px]">{content.replyByScript}</p>
             </div>
             <Link
               href="/rsvp"

@@ -45,6 +45,9 @@ export const EDIT_DEADLINE = "2027-07-15";
 
 export const FLIGHT_DATES = ["Aug 5, 2027", "Aug 6, 2027", "Aug 7, 2027", "Aug 8, 2027"];
 
+/** Check-in and check-out choices on the travel form. */
+export const STAY_DATES = ["Aug 3, 2027", "Aug 4, 2027", "Aug 5, 2027", "Aug 6, 2027", "Aug 7, 2027", "Aug 8, 2027", "Aug 9, 2027", "Aug 10, 2027"];
+
 export const FLIGHT_REMINDER_DATES = ["2027-05-15", "2027-06-15", "2027-07-05"];
 
 export const CONTACT = {

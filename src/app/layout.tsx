@@ -23,8 +23,8 @@ const pinyon = Pinyon_Script({
   fallback: ["Snell Roundhand", "cursive"],
 });
 
-/** Runs before first paint so a returning visitor (or /?skip) never sees the passport entry flash. */
-const INTRO_SCRIPT = `try{if(sessionStorage.getItem('ns-intro')==='seen'||location.search.includes('skip')){document.documentElement.dataset.intro='seen'}}catch(e){}`;
+/** Runs before first paint so a returning visitor (or /?skip) never sees the passport entry flash. /?passport replays it. */
+const INTRO_SCRIPT = `try{var q=location.search;if(q.includes('passport')){localStorage.removeItem('ns-intro')}else if(localStorage.getItem('ns-intro')==='seen'||q.includes('skip')){document.documentElement.dataset.intro='seen'}}catch(e){}`;
 
 export const metadata: Metadata = {
   title: { default: COUPLE.names, template: `%s · ${COUPLE.names}` },
@@ -36,7 +36,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   preload("/images/elegant/linen.jpg", { as: "image", fetchPriority: "high" });
   return (
-    <html lang="en" className={`${cormorant.variable} ${pinyon.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${cormorant.variable} ${pinyon.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <noscript>

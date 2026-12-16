@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { SEAL_SHADOW } from "@/app/rsvp/RsvpScreen";
 import RsvpShell from "@/components/RsvpShell";
-import WaxSeal from "@/components/WaxSeal";
-import { AIRPORTS, FLIGHT_DATES } from "@/data/weddingData";
+import { AIRPORTS, FLIGHT_DATES, STAY_DATES } from "@/data/weddingData";
 
 type Group = {
   guests: string[];
@@ -17,6 +15,9 @@ type Group = {
   departure_date: string;
   departure_time: string;
   departure_flight: string;
+  hotel: string;
+  check_in: string;
+  check_out: string;
 };
 
 const capsLink = "inline-flex min-h-11 items-center text-[13px] tracking-[0.2em] text-sea uppercase no-underline hover:text-olive-dark";
@@ -24,14 +25,17 @@ const capsLink = "inline-flex min-h-11 items-center text-[13px] tracking-[0.2em]
 function blank(names: string[], includeAll: boolean): Group {
   return {
     guests: includeAll ? names : [],
-    arrival_airport: AIRPORTS[0]?.code ?? "TIV",
-    arrival_date: FLIGHT_DATES[0],
+    arrival_airport: "",
+    arrival_date: "",
     arrival_time: "",
     arrival_flight: "",
-    departure_airport: AIRPORTS[0]?.code ?? "TIV",
-    departure_date: FLIGHT_DATES[FLIGHT_DATES.length - 1],
+    departure_airport: "",
+    departure_date: "",
     departure_time: "",
     departure_flight: "",
+    hotel: "",
+    check_in: "",
+    check_out: "",
   };
 }
 
@@ -93,10 +97,7 @@ export default function FlightsForm({
     return (
       <RsvpShell>
         <div className="flex flex-col items-center gap-3 pt-10 text-center">
-          <div style={{ filter: SEAL_SHADOW }}>
-            <WaxSeal size={76} className="seal-stamp block" />
-          </div>
-          <h1 className="mt-5 mb-0 font-script text-[52px] leading-none font-normal">
+          <h1 className="m-0 font-script text-[52px] leading-none font-normal">
             <span className="write-in" style={{ animationDelay: "0.6s" }}>
               Saved
             </span>
@@ -115,7 +116,7 @@ export default function FlightsForm({
         <div className="flex flex-col gap-2">
           {message ? <p role="alert" className="m-0 text-center text-base">{message}</p> : null}
           <button type="submit" form="flights-form" disabled={busy} className="btn btn-solid h-[58px] w-full border-0 bg-burgundy text-[15px] tracking-[0.22em] text-cream uppercase">
-            Save flights
+            Save travel
           </button>
         </div>
       )}
@@ -123,12 +124,17 @@ export default function FlightsForm({
       <form id="flights-form" onSubmit={save} className="flex flex-col gap-8">
         <input type="text" name="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
         <div className="mt-[26px] text-center">
-          <h1 className="m-0 font-script text-[52px] leading-none font-normal text-terracotta">Your flights</h1>
+          <h1 className="m-0 font-script text-[52px] leading-none font-normal text-terracotta">Your travel</h1>
           <p className="mt-2 mb-0 text-lg">{joinNames(names)}</p>
+          {closed ? null : (
+            <p className="mx-auto mt-3 mb-0 max-w-[340px] text-base leading-snug italic">
+              Add what you know now and leave the rest blank. This link stays open, so you can come back to finish.
+            </p>
+          )}
         </div>
         {groups.map((group, index) => (
           <fieldset key={index} className="flex flex-col gap-6 border-0 border-t border-burgundy p-0 pt-5">
-            {groups.length > 1 ? <legend className="float-left mb-1 w-full font-script text-[34px] leading-none text-terracotta">Flight {index + 1}</legend> : null}
+            {groups.length > 1 ? <legend className="float-left mb-1 w-full font-script text-[34px] leading-none text-terracotta">Group {index + 1}</legend> : null}
             {groups.length > 1 ? (
               <div className="flex flex-wrap gap-2">
                 {names.map((name) => {
@@ -159,6 +165,14 @@ export default function FlightsForm({
               departure_time: patch.arrival_time ?? item.departure_time,
               departure_flight: patch.arrival_flight ?? item.departure_flight,
             } : item))} prefix={`d${index}`} />
+            <Stay
+              hotel={group.hotel}
+              checkIn={group.check_in}
+              checkOut={group.check_out}
+              locked={closed}
+              prefix={`s${index}`}
+              onChange={(patch) => setGroups((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item))}
+            />
           </fieldset>
         ))}
         {!closed && groups.length < 3 ? (
@@ -175,6 +189,43 @@ export default function FlightsForm({
         </fieldset>
       </form>
     </RsvpShell>
+  );
+}
+
+function Stay({
+  hotel, checkIn, checkOut, locked, prefix, onChange,
+}: {
+  hotel: string;
+  checkIn: string;
+  checkOut: string;
+  locked: boolean;
+  prefix: string;
+  onChange: (patch: Partial<Pick<Group, "hotel" | "check_in" | "check_out">>) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="m-0 text-base font-medium tracking-[0.18em] text-olive uppercase">Where you&apos;re staying</h2>
+      <label htmlFor={`${prefix}-hotel`} className="flex flex-col gap-1">
+        <span className="field-label">Hotel or address</span>
+        <input id={`${prefix}-hotel`} readOnly={locked} value={hotel} maxLength={120} autoComplete="off" onChange={(event) => onChange({ hotel: event.target.value })} className="field-line" />
+      </label>
+      <div className="grid grid-cols-2 gap-5">
+        <label htmlFor={`${prefix}-in`} className="flex flex-col gap-1">
+          <span className="field-label">Check-in</span>
+          <select id={`${prefix}-in`} disabled={locked} value={checkIn} onChange={(event) => onChange({ check_in: event.target.value })} className="field-line">
+            <option value="">Not sure yet</option>
+            {STAY_DATES.map((item) => <option key={item}>{item}</option>)}
+          </select>
+        </label>
+        <label htmlFor={`${prefix}-out`} className="flex flex-col gap-1">
+          <span className="field-label">Check-out</span>
+          <select id={`${prefix}-out`} disabled={locked} value={checkOut} onChange={(event) => onChange({ check_out: event.target.value })} className="field-line">
+            <option value="">Not sure yet</option>
+            {STAY_DATES.map((item) => <option key={item}>{item}</option>)}
+          </select>
+        </label>
+      </div>
+    </div>
   );
 }
 
@@ -196,6 +247,7 @@ function Leg({
       <label htmlFor={`${prefix}-airport`} className="flex flex-col gap-1">
         <span className="field-label">Airport</span>
         <select id={`${prefix}-airport`} disabled={locked} value={airport} onChange={(event) => onChange({ arrival_airport: event.target.value })} className="field-line">
+          <option value="">Not booked yet</option>
           {AIRPORTS.map((item) => <option key={item.code} value={item.code}>{item.name} ({item.code})</option>)}
         </select>
       </label>
@@ -203,17 +255,18 @@ function Leg({
         <label htmlFor={`${prefix}-date`} className="flex flex-col gap-1">
           <span className="field-label">Date</span>
           <select id={`${prefix}-date`} disabled={locked} value={date} onChange={(event) => onChange({ arrival_date: event.target.value })} className="field-line">
+            <option value="">Not sure yet</option>
             {FLIGHT_DATES.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
         <label htmlFor={`${prefix}-time`} className="flex flex-col gap-1">
           <span className="field-label">Time</span>
-          <input id={`${prefix}-time`} readOnly={locked} value={time} onChange={(event) => onChange({ arrival_time: event.target.value })} className="field-line" />
+          <input id={`${prefix}-time`} readOnly={locked} value={time} placeholder="14:30" onChange={(event) => onChange({ arrival_time: event.target.value })} className="field-line" />
         </label>
       </div>
       <label htmlFor={`${prefix}-flight`} className="flex flex-col gap-1">
         <span className="field-label">Flight</span>
-        <input id={`${prefix}-flight`} readOnly={locked} value={flight} onChange={(event) => onChange({ arrival_flight: event.target.value })} className="field-line" />
+        <input id={`${prefix}-flight`} readOnly={locked} value={flight} placeholder="e.g. JU 170" onChange={(event) => onChange({ arrival_flight: event.target.value })} className="field-line" />
       </label>
     </div>
   );

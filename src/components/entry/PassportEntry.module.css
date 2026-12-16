@@ -234,12 +234,24 @@
 }
 .skip:hover { color: var(--oxblood); }
 
-@media (min-width: 380px) {
-  .root { --k: 1.18; }
-}
-@media (max-width: 1023px) and (max-height: 720px) {
-  .root { --k: 1; padding-top: 40px; }
+/* Phones: the closed book fills the width; --s shrinks the open spread so both pages still fit. */
+@media (max-width: 1023px) {
+  .root { --k: 1.22; --s: 0.57; padding-top: 48px; }
   .stage { margin-top: 28px; }
+  .below { margin-top: 28px; height: 110px; }
+}
+@media (min-width: 370px) and (max-width: 1023px) {
+  .root { --k: 1.32; --s: 0.55; }
+}
+@media (min-width: 410px) and (max-width: 1023px) {
+  .root { --k: 1.45; --s: 0.54; }
+}
+@media (max-width: 1023px) and (max-height: 780px) {
+  .root { --k: 1.16; --s: 0.6; padding-top: 32px; }
+  .stage { margin-top: 20px; }
+}
+@media (max-width: 1023px) and (max-height: 680px) {
+  .root { --k: 1; --s: 0.66; }
 }
 
 /* desktop: same column, centred; the book grows with the viewport height */

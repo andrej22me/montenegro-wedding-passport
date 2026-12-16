@@ -293,3 +293,8 @@ body::before {
   filter: drop-shadow(0 0.8px 0 rgba(26, 5, 8, 0.85));
 }
 }
+
+/* Smooth in-page jumps (section links, the guide nav, the attire chapters). */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

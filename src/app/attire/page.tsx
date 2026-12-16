@@ -5,15 +5,20 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Stamp from "@/components/Stamp";
 import { ATTIRE_BOARDS, ATTIRE_INTRO, LOOK_SIZE, PALETTE_NOTE, type AttireBoard, type Look, type Swatch } from "@/data/attire";
-import { EVENTS, PALETTE, type WeddingEvent } from "@/data/weddingData";
+import { type WeddingEvent } from "@/data/weddingData";
+import { getContent } from "@/lib/content";
+
+/** Site text comes from the Google Sheet; refresh it every five minutes. */
+export const revalidate = 300;
 
 export const metadata: Metadata = { title: "What to wear" };
 
 const TONE = { cypress: "var(--cypress)", burgundy: "var(--burgundy-rich)", adriatic: "var(--adriatic)" } as const;
 const label = "text-[11px] tracking-[0.24em] text-[#8a6a34] uppercase";
 
-export default function AttirePage() {
-  const boards = ATTIRE_BOARDS.map((board) => ({ board, event: EVENTS.find((e) => e.slug === board.slug)! }));
+export default async function AttirePage() {
+  const { events } = await getContent();
+  const boards = ATTIRE_BOARDS.map((board) => ({ board, event: events.find((e) => e.slug === board.slug)! }));
   return (
     <div className="flex min-h-dvh flex-col text-burgundy">
       <Header />
@@ -22,6 +27,7 @@ export default function AttirePage() {
           <p className="m-0 text-[13px] tracking-[0.32em] text-olive uppercase">The wedding passport</p>
           <h1 className="orn-under m-0 mt-2 font-script text-[60px] leading-[1.05] font-normal text-oxblood min-[900px]:text-[84px]">What to wear</h1>
           <p className="m-0 mt-6 max-w-[540px] text-[20px] leading-[1.5] italic min-[900px]:text-[22px]">{ATTIRE_INTRO}</p>
+          <p className="m-0 mt-3 max-w-[540px] text-base text-burgundy/80">{PALETTE_NOTE}</p>
           <nav aria-label="Events" className="mt-10 grid w-full grid-cols-3 border-y border-[var(--gilt)]">
             {boards.map(({ board, event }, i) => (
               <a
@@ -36,24 +42,12 @@ export default function AttirePage() {
           </nav>
         </section>
 
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-16 px-4 pt-14 min-[900px]:gap-24 min-[900px]:px-10 min-[900px]:pt-20">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-16 px-4 pt-14 pb-8 min-[900px]:gap-24 min-[900px]:px-10 min-[900px]:pt-20 min-[900px]:pb-16">
           {boards.map(({ board, event }) => (
             <Board key={board.slug} board={board} event={event} />
           ))}
         </div>
 
-        <section aria-labelledby="palette-title" className="mx-auto mt-20 flex max-w-[720px] flex-col items-center px-[30px] text-center min-[900px]:mt-28">
-          <h2 id="palette-title" className="orn-under m-0 text-[24px] font-medium tracking-[0.22em] text-olive uppercase min-[900px]:text-[28px]">
-            The weekend palette
-          </h2>
-          <p className="m-0 mt-5 max-w-[500px] text-lg italic">{PALETTE_NOTE}</p>
-          <Chips swatches={PALETTE} className="mt-8" />
-          <p className="m-0 mt-10 text-lg">
-            <span className="font-script text-[28px] text-terracotta">A note on shoes</span>
-            <br />
-            The old towns are cobbled stone. Block heels, wedges and flats are your friends.
-          </p>
-        </section>
       </main>
       <Footer />
     </div>

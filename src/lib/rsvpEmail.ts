@@ -72,12 +72,12 @@ export async function sendRsvpEmail(row: ResponseRow, origin: string) {
   });
   const flights = `${origin}/flights/${row.token}`;
   const edit = `${origin}/rsvp/edit/${row.token}`;
-  const text = [`Thank you, ${names}.`, "", ...lines, "", `Add your flights: ${flights}`, `Change your reply: ${edit}`].join("\n");
+  const text = [`Thank you, ${names}.`, "", ...lines, "", `Add your flights and hotel, now or later: ${flights}`, `Change your reply: ${edit}`].join("\n");
   const html = page(
     origin,
     `Thank you, ${esc(names)}.`,
     lines.map((line) => `<p style="margin:0 0 8px;">${esc(line)}</p>`).join(""),
-    { href: flights, label: "Add your flights" },
+    { href: flights, label: "Add flights and hotel" },
     `<a href="${edit}" style="color:${BURGUNDY};">Change your reply</a>`,
   );
   await deliver(row.email, "You're coming", text, html);
@@ -85,13 +85,13 @@ export async function sendRsvpEmail(row: ResponseRow, origin: string) {
 
 export async function sendFlightReminder(row: ResponseRow, origin: string) {
   const url = `${origin}/flights/${row.token}`;
-  const text = `Add your flights for Nicole & Scott's wedding: ${url}`;
+  const text = `Add your flights and hotel for Nicole & Scott's wedding, so we can plan your transfers: ${url}`;
   const html = page(
     origin,
-    "Your flights",
-    `<p style="margin:0;">Add your flights for Nicole &amp; Scott's wedding.</p>`,
-    { href: url, label: "Add your flights" },
+    "Your travel",
+    `<p style="margin:0;">Add your flights and hotel for Nicole &amp; Scott's wedding, so we can plan your transfers.</p>`,
+    { href: url, label: "Add flights and hotel" },
     `Or email <a href="mailto:${CONTACT.email}" style="color:${BURGUNDY};">${CONTACT.person}</a>.`,
   );
-  await deliver(row.email, "Your flights for Nicole & Scott's wedding", text, html);
+  await deliver(row.email, "Your travel for Nicole & Scott's wedding", text, html);
 }
