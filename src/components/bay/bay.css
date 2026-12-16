@@ -53,13 +53,14 @@
   max-width: none;
   display: block;
   user-select: none;
-  /* multiplied onto the parchment, so lift it a touch to keep the sea and greens fresh */
-  filter: saturate(1.18) brightness(1.03);
+  /* the old saturate/brightness lift is baked into the file, so the GPU never filters it per frame */
 }
 .bay-route {
   position: absolute;
   inset: 0;
   overflow: visible;
+  /* own layer: redrawing the dotted route must not repaint the painting under it */
+  will-change: transform;
 }
 
 .bay-over {
@@ -163,8 +164,8 @@
   pointer-events: none;
   mix-blend-mode: multiply;
   will-change: transform, opacity, mask-size;
-  -webkit-mask-image: url("/images/elegant/map/bloom.png");
-  mask-image: url("/images/elegant/map/bloom.png");
+  -webkit-mask-image: url("/images/elegant/map/bloom-512.png");
+  mask-image: url("/images/elegant/map/bloom-512.png");
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }

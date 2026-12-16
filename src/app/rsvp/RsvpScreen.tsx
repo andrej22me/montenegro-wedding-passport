@@ -135,8 +135,13 @@ export default function RsvpScreen({
 
   const go = (next: Step) => {
     setMessage("");
-    const href = next === "choose" ? (editing ? "/weekend" : "/rsvp") : `${base}?step=${next}`;
-    router.push(href, { scroll: false });
+    if (next === "choose" && editing) {
+      router.push("/weekend");
+      return;
+    }
+    // Only ?step= changes, so switch in the browser: router.push would wait on a server round trip.
+    const href = next === "choose" ? "/rsvp" : `${base}?step=${next}`;
+    window.history.pushState(null, "", href);
   };
 
   const backTo = { who: "choose", events: "who", contact: "events", decline: "choose" } as const;

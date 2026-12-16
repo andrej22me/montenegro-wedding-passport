@@ -2,7 +2,7 @@
  * The painted bay (public/images/elegant/map/bay.webp, 3072 x 2643). Every coordinate here is in
  * that image's pixels, so pins, labels and the boat route sit exactly on the painting.
  */
-export const BAY = { src: "/images/elegant/map/bay.webp", w: 3072, h: 2643 } as const;
+export const BAY = { src: "/images/elegant/map/bay-v2.webp", w: 3072, h: 2643 } as const;
 
 /** Venue pins, in EVENTS order: Savina (Herceg Novi), the Citadela (Budva), Aura (Tivat). */
 export const BAY_PINS: [number, number][] = [

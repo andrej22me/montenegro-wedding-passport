@@ -127,6 +127,8 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
     let p = 0, v = 0, target = 0, raf = 0, last = 0;
     let tween: { from: number; to: number; t0: number; dur: number } | null = null;
     let VW = 1, VH = 1, mobile = false;
+    let dotScale = 0; // zoom the dots were last styled for
+    const revealOff = E.reveal.map(() => -1);
 
     const span = () => Math.max(1, root.offsetHeight - E.stick.offsetHeight);
     // The sticky frame sits under the site header; its offset is the header height.
@@ -221,11 +223,21 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
         return { x: cx + (X - cx) * k, y: cy + Y * cos * k };
       };
 
-      E.reveal.forEach((path, i) => (path.style.strokeDashoffset = (revealLen[i] * (1 - c.legU[i])).toFixed(1)));
-      E.dots.forEach((path) => {
-        path.setAttribute("stroke-width", (3.4 / s).toFixed(2));
-        path.setAttribute("stroke-dasharray", `0 ${(10 / s).toFixed(2)}`);
+      E.reveal.forEach((path, i) => {
+        // the route reveal only needs to move a few map pixels at a time
+        const off = Math.round(revealLen[i] * (1 - c.legU[i]) / 4) * 4;
+        if (off !== revealOff[i]) {
+          revealOff[i] = off;
+          path.style.strokeDashoffset = String(off);
+        }
       });
+      if (Math.abs(Math.log(s / dotScale)) > 0.12) {
+        dotScale = s;
+        E.dots.forEach((path) => {
+          path.setAttribute("stroke-width", (3.4 / s).toFixed(2));
+          path.setAttribute("stroke-dasharray", `0 ${(10 / s).toFixed(2)}`);
+        });
+      }
 
       const mapOn = p > 0.004 ? 1 - c.dive : 1;
       E.pins.forEach((el, i) => {
@@ -399,7 +411,10 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
           <div className="bay-tilt">
             <div className="bay-plane" style={{ width: BAY.w, height: BAY.h }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- one large painted plane moved by a transform */}
-              <img className="bay-img" src={BAY.src} alt="" width={BAY.w} height={BAY.h} decoding="async" fetchPriority="high" />
+              <picture>
+                <source media="(max-width: 899px)" srcSet="/images/elegant/map/bay-1536.webp" />
+                <img className="bay-img" src={BAY.src} alt="" width={BAY.w} height={BAY.h} decoding="async" fetchPriority="high" />
+              </picture>
               <svg width={BAY.w} height={BAY.h} viewBox={`0 0 ${BAY.w} ${BAY.h}`} className="bay-route">
                 <defs>
                   {LEGS.map((leg, i) => (
@@ -447,7 +462,7 @@ export default function BayJourney({ initialStop = null, events = DEFAULT_EVENTS
             <picture>
               <source media="(max-width: 899px)" srcSet={`/images/elegant/venues/${SCENE[event.slug]}-tall.webp`} />
               {/* eslint-disable-next-line @next/next/no-img-element -- placed and scaled by the scroll */}
-              <img src={`/images/elegant/venues/${SCENE[event.slug]}-wide.webp`} alt="" decoding="async" loading="lazy" />
+              <img src={`/images/elegant/venues/${SCENE[event.slug]}-wide.webp`} alt="" decoding="async" fetchPriority="low" />
             </picture>
           </div>
         ))}
